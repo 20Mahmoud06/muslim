@@ -126,49 +126,99 @@ This project follows a scalable Clean Architecture approach.
 
 ---
 
-## 📦 Installation
+# 📦 Installation
 
-bash
+Clone the repository:
 
+```bash
 git clone https://github.com/20Mahmoud06/muslim.git
+```
 
+Navigate to the project directory:
+
+```bash
 cd muslim
+```
 
+Install dependencies:
+
+```bash
 flutter pub get
+```
 
+Run the application:
+
+```bash
 flutter run
+```
 
-🛠️ Requirements
+---
 
-Flutter SDK (latest stable)
+# 🛠️ Requirements
 
-Dart SDK
+- Flutter SDK (Latest Stable Version)
+- Dart SDK
+- Android Studio or VS Code
+- Android Device or Emulator
 
-Android Studio / VS Code
+---
 
-Android device or emulator
+# ⚡ Performance Focus
 
-🌟 Performance Focus
+Muslim App is designed to provide a smooth experience across a wide range of Android devices.
 
-Optimized for low-end devices
+### Optimization Goals
 
-Minimal rebuilds
+- Optimized for low-end devices
+- Minimal widget rebuilds
+- Efficient state management
+- Lightweight UI components
+- Fast startup performance
+- Clean and maintainable codebase
 
-Efficient state handling
+---
 
-Lightweight UI components
+# 🎯 Roadmap
 
-Clean and maintainable code
+### Upcoming Features
 
-🤝 Contribution
+- 🔊 Adhan Audio Notifications
+- 📥 Offline Quran Support
+- 🎧 Quran Audio Recitations
+- 🌍 Multi-language Support
+- ⭐ Favorites & Bookmarks
+- ☁️ Cloud Backup & Restore
+- 🎨 Additional Themes
+- 📖 Tafsir Integration
 
-Contributions are welcome 🤍
-Feel free to open an issue or submit a pull request.
+---
 
-📄 License
+## 🤝 Contributing
+
+Contributions, feature requests, and improvements are always welcome.
+
+Feel free to fork the repository and submit a pull request.
+
+---
+
+## 📜 License
 
 This project is open-source and intended to be a Sadaqah Jariyah.
 
 Use it, improve it, and share the reward 🤲
 
-<p align="center"> Built with sincerity by Mahmoud Safa 🕌 </p>
+---
+
+# 👨‍💻 Developer
+
+### Mahmoud Safa
+
+Flutter Developer passionate about building high-performance mobile applications with modern UI/UX and clean architecture.
+
+---
+
+<p align="center">
+Built with 🤍 by Mahmoud Safa
+<br/>
+May Allah accept it as Sadaqah Jariyah 🤲
+</p>
