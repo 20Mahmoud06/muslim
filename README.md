@@ -178,21 +178,6 @@ Muslim App is designed to provide a smooth experience across a wide range of And
 
 ---
 
-# 🎯 Roadmap
-
-### Upcoming Features
-
-- 🔊 Adhan Audio Notifications
-- 📥 Offline Quran Support
-- 🎧 Quran Audio Recitations
-- 🌍 Multi-language Support
-- ⭐ Favorites & Bookmarks
-- ☁️ Cloud Backup & Restore
-- 🎨 Additional Themes
-- 📖 Tafsir Integration
-
----
-
 ## 🤝 Contributing
 
 Contributions, feature requests, and improvements are always welcome.
