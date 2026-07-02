@@ -73,17 +73,75 @@ class TasbihSelectionList extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Center(
-                    child: CustomText(
-                      text: tasbih.arabicText,
-                      fontSize: isSelected ? 17.sp : 15.sp,
-                      fontWeight:
-                      isSelected ? FontWeight.bold : FontWeight.w600,
-                      textColor:
-                      isSelected ? Colors.white : AppColors.primaryColor,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                    ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Center(
+                          child: CustomText(
+                            text: tasbih.arabicText,
+                            fontSize: isSelected ? 17.sp : 15.sp,
+                            fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.w600,
+                            textColor:
+                            isSelected ? Colors.white : AppColors.primaryColor,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                          ),
+                        ),
+                      ),
+                      if (tasbih.isCustom)
+                        Padding(
+                          padding: EdgeInsets.only(top: 6.h),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              GestureDetector(
+                                onTap: () => _showEditCustomTasbihDialog(
+                                    context, cubit, index,
+                                    existingText: tasbih.arabicText),
+                                child: Container(
+                                  padding: EdgeInsets.all(6.r),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? Colors.white.withOpacity(0.3)
+                                        : AppColors.primaryColor.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(8.r),
+                                  ),
+                                  child: Icon(
+                                    Icons.edit,
+                                    size: 16.sp,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : AppColors.primaryColor,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 8.w),
+                              GestureDetector(
+                                onTap: () => _showClearConfirmation(
+                                    context, cubit, index, tasbih.arabicText),
+                                child: Container(
+                                  padding: EdgeInsets.all(6.r),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? Colors.white.withOpacity(0.3)
+                                        : Colors.red.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(8.r),
+                                  ),
+                                  child: Icon(
+                                    Icons.delete_outline,
+                                    size: 16.sp,
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.red,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               );
@@ -161,7 +219,16 @@ class TasbihSelectionList extends StatelessWidget {
       TasbihCubit cubit,
       int index,
       ) {
-    final textController = TextEditingController();
+    _showEditCustomTasbihDialog(context, cubit, index);
+  }
+
+  void _showEditCustomTasbihDialog(
+      BuildContext context,
+      TasbihCubit cubit,
+      int index, {
+        String existingText = '',
+      }) {
+    final textController = TextEditingController(text: existingText);
 
     showDialog(
       context: context,
@@ -171,7 +238,7 @@ class TasbihSelectionList extends StatelessWidget {
           borderRadius: BorderRadius.circular(16.r),
         ),
         title: CustomText(
-          text: 'أَدْخِلِ ٱلذِّكْرَ ٱلْمُخَصَّصَ',
+          text: existingText.isEmpty ? 'أَدْخِلِ ٱلذِّكْرَ ٱلْمُخَصَّصَ' : 'تَعْدِيلُ ٱلذِّكْرِ',
           fontSize: 20.sp,
           fontWeight: FontWeight.bold,
           textColor: AppColors.primaryColor,
@@ -180,6 +247,7 @@ class TasbihSelectionList extends StatelessWidget {
           controller: textController,
           textAlign: TextAlign.center,
           maxLines: 3,
+          autofocus: existingText.isNotEmpty,
           style: TextStyle(
             fontSize: 18.sp,
             fontFamily: 'cairo',
@@ -204,6 +272,18 @@ class TasbihSelectionList extends StatelessWidget {
               textColor: AppColors.grey,
             ),
           ),
+          if (existingText.isNotEmpty)
+            TextButton(
+              onPressed: () {
+                cubit.clearCustomTasbih(index);
+                Navigator.of(dialogContext).pop();
+              },
+              child: CustomText(
+                text: 'مَسْحٌ',
+                fontSize: 16.sp,
+                textColor: Colors.red,
+              ),
+            ),
           ElevatedButton(
             onPressed: () {
               final text = textController.text.trim();
@@ -221,6 +301,62 @@ class TasbihSelectionList extends StatelessWidget {
             ),
             child: CustomText(
               text: 'حِفْظٌ',
+              fontSize: 16.sp,
+              textColor: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showClearConfirmation(
+      BuildContext context,
+      TasbihCubit cubit,
+      int index,
+      String text,
+      ) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        title: CustomText(
+          text: 'مَسْحُ ٱلذِّكْرِ',
+          fontSize: 20.sp,
+          fontWeight: FontWeight.bold,
+          textColor: Colors.red,
+        ),
+        content: CustomText(
+          text: 'هَلْ أَنْتَ مُتَأَكِّدٌ مِنْ مَسْحِ هَذَا الذِّكْرِ؟\nسَيَعُودُ كَحَقْلَةٍ فَارِغَةٍ.',
+          fontSize: 16.sp,
+          textColor: AppColors.grey,
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: CustomText(
+              text: 'إِلْغَاءٌ',
+              fontSize: 16.sp,
+              textColor: AppColors.grey,
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              cubit.clearCustomTasbih(index);
+              Navigator.of(dialogContext).pop();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+            ),
+            child: CustomText(
+              text: 'مَسْحٌ',
               fontSize: 16.sp,
               textColor: Colors.white,
             ),

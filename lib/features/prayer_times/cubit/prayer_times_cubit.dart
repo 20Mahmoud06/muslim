@@ -11,22 +11,20 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
     emit(PrayerTimesLoading());
 
     try {
-      // فحص صلاحيات الموقع
-      final hasPermission = await PrayerTimesService.requestLocationPermission();
-
-      if (!hasPermission) {
-        emit(const PrayerTimesError(
-          message: 'يرجى السماح بالوصول للموقع',
-          isLocationPermissionError: true,
-        ));
-        return;
-      }
-
       // تحميل إعدادات الإشعارات
       final notificationSettings = await _loadNotificationSettings();
 
-      // استخدام checkAndUpdateLocation للتحديث التلقائي
-      final location = await PrayerTimesService.checkAndUpdateLocation();
+      // فحص صلاحيات الموقع
+      final hasPermission = await PrayerTimesService.requestLocationPermission();
+
+      Map<String, dynamic>? location;
+
+      if (hasPermission) {
+        location = await PrayerTimesService.checkAndUpdateLocation();
+      }
+
+      // في حال فشل الحصول على الموقع، نحاول استخدام المحفوظ
+      location ??= await PrayerTimesService.getSavedLocation();
 
       if (location == null) {
         emit(const PrayerTimesError(message: 'فشل تحديد الموقع'));
@@ -37,7 +35,7 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
         latitude: location['latitude'],
         longitude: location['longitude'],
-        scheduleNotifications: true,
+        scheduleNotifications: hasPermission,
       );
 
       if (prayerTimes == null) {

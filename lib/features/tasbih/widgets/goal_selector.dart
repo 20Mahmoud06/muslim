@@ -105,7 +105,10 @@ class GoalSelector extends StatelessWidget {
     int customGoalValue = cubit.getCustomGoalValue();
 
     return GestureDetector(
-      onTap: () => _showCustomGoalDialog(context, cubit, index),
+      onTap: () => _showCustomGoalDialog(context, cubit, state, index),
+      onLongPress: customGoalValue > 0
+          ? () => _showDeleteGoalConfirmation(context, cubit, index)
+          : null,
       child: Container(
         margin: EdgeInsets.only(left: 12.w),
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -147,9 +150,15 @@ class GoalSelector extends StatelessWidget {
   void _showCustomGoalDialog(
       BuildContext context,
       TasbihCubit cubit,
+      TasbihLoaded state,
       int index,
       ) {
-    final textController = TextEditingController();
+    int existingValue = index == state.goals.length
+        ? state.customGoal1
+        : state.customGoal2;
+    final textController = TextEditingController(
+      text: existingValue > 0 ? existingValue.toString() : '',
+    );
 
     showDialog(
       context: context,
@@ -159,7 +168,7 @@ class GoalSelector extends StatelessWidget {
           borderRadius: BorderRadius.circular(16.r),
         ),
         title: CustomText(
-          text: 'أدخل الهدف المخصص',
+          text: existingValue > 0 ? 'تعديل الهدف المخصص' : 'أدخل الهدف المخصص',
           fontSize: 20.sp,
           fontWeight: FontWeight.bold,
           textColor: AppColors.primaryColor,
@@ -168,6 +177,7 @@ class GoalSelector extends StatelessWidget {
           controller: textController,
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
+          autofocus: existingValue > 0,
           decoration: InputDecoration(
             hintText: 'مثال: 70',
             border: OutlineInputBorder(
@@ -188,12 +198,25 @@ class GoalSelector extends StatelessWidget {
               textColor: AppColors.grey,
             ),
           ),
+          if (existingValue > 0)
+            TextButton(
+              onPressed: () {
+                cubit.setCustomGoal(0, index: index);
+                cubit.setGoal(index);
+                Navigator.of(dialogContext).pop();
+              },
+              child: CustomText(
+                text: 'حذف',
+                fontSize: 16.sp,
+                textColor: Colors.red,
+              ),
+            ),
           ElevatedButton(
             onPressed: () {
               final goal = int.tryParse(textController.text);
               if (goal != null && goal > 0) {
-                cubit.setCustomGoal(goal);
                 cubit.setGoal(index);
+                cubit.setCustomGoal(goal, index: index);
                 Navigator.of(dialogContext).pop();
               }
             },
@@ -205,6 +228,61 @@ class GoalSelector extends StatelessWidget {
             ),
             child: CustomText(
               text: 'حفظ',
+              fontSize: 16.sp,
+              textColor: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDeleteGoalConfirmation(
+      BuildContext context,
+      TasbihCubit cubit,
+      int index,
+      ) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        title: CustomText(
+          text: 'حذف الهدف',
+          fontSize: 20.sp,
+          fontWeight: FontWeight.bold,
+          textColor: Colors.red,
+        ),
+        content: CustomText(
+          text: 'هل أنت متأكد من حذف الهدف المخصص؟',
+          fontSize: 16.sp,
+          textColor: AppColors.grey,
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: CustomText(
+              text: 'إلغاء',
+              fontSize: 16.sp,
+              textColor: AppColors.grey,
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              cubit.setCustomGoal(0, index: index);
+              Navigator.of(dialogContext).pop();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+            ),
+            child: CustomText(
+              text: 'حذف',
               fontSize: 16.sp,
               textColor: Colors.white,
             ),

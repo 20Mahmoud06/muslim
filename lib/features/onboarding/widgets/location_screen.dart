@@ -156,7 +156,9 @@ class _LocationScreenState extends State<LocationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return CustomOnboarding(
+    return Stack(
+      children: [
+        CustomOnboarding(
       imageWidget: Lottie.asset(
         'assets/animations/location.json',
         height: 250.h,
@@ -175,17 +177,48 @@ class _LocationScreenState extends State<LocationScreen> {
       onButtonPressed: _isProcessing
           ? null
           : () async {
-        final status = await Permission.location.request();
+        try {
+          final status = await Permission.location.request();
 
-        if (status.isGranted || status.isLimited) {
-          await _completeOnboarding();
-        } else if (status.isPermanentlyDenied) {
-          _showSettingsDialog('الموقع');
-        } else {
-          _showPermissionSnackBar('يرجى السماح بمشاركة الموقع');
+          if (status.isGranted || status.isLimited) {
+            await _completeOnboarding();
+          } else if (status.isPermanentlyDenied) {
+            _showSettingsDialog('الموقع');
+          } else {
+            // نبذة قصيرة ثم نكمل على أي حال
+            _showPermissionSnackBar('سيتم استخدام موقع تقريبي');
+            await Future.delayed(const Duration(seconds: 2));
+            if (mounted) await _completeOnboarding();
+          }
+        } catch (e) {
+          print('خطأ في طلب إذن الموقع: $e');
+          _showPermissionSnackBar('سيتم استخدام موقع تقريبي');
+          await Future.delayed(const Duration(seconds: 2));
+          if (mounted) await _completeOnboarding();
         }
       },
       showNextButton: false,
+    ),
+        if (_isProcessing)
+          Container(
+            color: Colors.black.withValues(alpha: 0.4),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(color: Colors.white),
+                  SizedBox(height: 16.h),
+                  CustomText(
+                    text: 'جاري التحميل...',
+                    textColor: Colors.white,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

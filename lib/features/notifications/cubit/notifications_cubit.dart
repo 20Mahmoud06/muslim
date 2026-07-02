@@ -18,6 +18,8 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
       emit(NotificationSettingsLoaded(
         prayerNotificationsEnabled:
         prefs.getBool(NotificationConstants.prayerNotificationsKey) ?? true,
+        iqamahNotificationsEnabled:
+        prefs.getBool(NotificationConstants.iqamahNotificationsKey) ?? true,
         fridayKahfEnabled:
         prefs.getBool(NotificationConstants.fridayKahfKey) ?? true,
         nightMulkEnabled:
@@ -54,6 +56,45 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
     } catch (e) {
       emit(NotificationSettingsError('فشل تحديث إشعارات الصلاة: ${e.toString()}'));
       emit(currentState);
+    }
+  }
+
+  Future<void> toggleIqamahNotifications(bool value) async {
+    if (state is! NotificationSettingsLoaded) return;
+
+    final currentState = state as NotificationSettingsLoaded;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(NotificationConstants.iqamahNotificationsKey, value);
+
+      emit(currentState.copyWith(iqamahNotificationsEnabled: value));
+
+      if (value) {
+        await _rescheduleIqamahNotifications();
+        emit(const NotificationSettingsSuccess('تم تفعيل إشعارات الإقامة ⏳'));
+      } else {
+        await NotificationService.cancelIqamahNotifications();
+        emit(const NotificationSettingsSuccess('تم إلغاء إشعارات الإقامة'));
+      }
+
+      emit(currentState.copyWith(iqamahNotificationsEnabled: value));
+    } catch (e) {
+      emit(NotificationSettingsError('فشل تحديث إشعارات الإقامة: ${e.toString()}'));
+      emit(currentState);
+    }
+  }
+
+  Future<void> _rescheduleIqamahNotifications() async {
+    final savedLocation = await PrayerTimesService.getSavedLocation();
+    if (savedLocation != null) {
+      final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
+        latitude: savedLocation['latitude'],
+        longitude: savedLocation['longitude'],
+      );
+      if (prayerTimes != null) {
+        await NotificationService.scheduleIqamahNotifications(prayerTimes);
+      }
     }
   }
 
@@ -144,6 +185,7 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
       );
       if (prayerTimes != null) {
         await NotificationService.schedulePrayerNotifications(prayerTimes);
+        await NotificationService.scheduleIqamahNotifications(prayerTimes);
       }
     }
   }

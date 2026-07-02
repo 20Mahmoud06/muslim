@@ -31,6 +31,21 @@ class QiblaDeviceNotSupported extends QiblaState {
   List<Object?> get props => [message];
 }
 
+class QiblaStaticDirection extends QiblaState {
+  final String cityName;
+  final double latitude;
+  final double longitude;
+
+  const QiblaStaticDirection({
+    required this.cityName,
+    required this.latitude,
+    required this.longitude,
+  });
+
+  @override
+  List<Object?> get props => [cityName, latitude, longitude];
+}
+
 class QiblaLocationServiceDisabled extends QiblaState {
   final String message;
 

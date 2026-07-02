@@ -13,13 +13,16 @@ class QiblaCubit extends Cubit<QiblaState> {
     try {
       // فحص دعم الجهاز للحساسات
       final deviceSupport = await FlutterQiblah.androidDeviceSensorSupport();
-      if (deviceSupport != null && !deviceSupport) {
-        emit(const QiblaDeviceNotSupported());
-        return;
-      }
+      final bool noSensor = deviceSupport != null && !deviceSupport;
 
       // فحص حالة خدمة الموقع
-      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      bool serviceEnabled = true;
+      try {
+        serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      } catch (e) {
+        // إذا فشل الفحص على الأجهزة بدون خدمات جوجل، نفترض أنها مفعلة ونترك عملية جلب الموقع تحدد ذلك
+        serviceEnabled = true;
+      }
       if (!serviceEnabled) {
         emit(const QiblaLocationServiceDisabled());
         return;
@@ -28,6 +31,7 @@ class QiblaCubit extends Cubit<QiblaState> {
       // فحص صلاحيات الموقع
       LocationPermission permission = await Geolocator.checkPermission();
 
+      bool hasPermission = false;
       switch (permission) {
         case LocationPermission.denied:
           emit(const QiblaPermissionDenied());
@@ -39,12 +43,21 @@ class QiblaCubit extends Cubit<QiblaState> {
 
         case LocationPermission.whileInUse:
         case LocationPermission.always:
-        // تحميل معلومات الموقع
-          await _loadLocationInfo();
+          hasPermission = true;
           break;
 
         default:
           emit(const QiblaError(message: 'خطأ في التحقق من الصلاحيات'));
+          return;
+      }
+
+      if (hasPermission) {
+        if (noSensor) {
+          // جهاز بدون حساسات — نعرض اتجاه ثابت بدون بوصلة
+          await _loadStaticDirection();
+        } else {
+          await _loadLocationInfo();
+        }
       }
     } catch (e) {
       emit(QiblaError(message: 'خطأ: ${e.toString()}'));
@@ -53,11 +66,37 @@ class QiblaCubit extends Cubit<QiblaState> {
 
   Future<void> _loadLocationInfo() async {
     try {
-      final location = await PrayerTimesService.checkAndUpdateLocation();
+      // نجرب الموقع المحفوظ أولاً بدون GPS
+      Map<String, dynamic>? location = await PrayerTimesService.getSavedLocation();
+      location ??= await PrayerTimesService.checkAndUpdateLocation();
       final cityName = location?['city'] ?? 'موقعك الحالي';
       emit(QiblaReady(cityName: cityName));
     } catch (e) {
       emit(const QiblaReady(cityName: 'موقعك الحالي'));
+    }
+  }
+
+  Future<void> _loadStaticDirection() async {
+    try {
+      // نجرب الموقع المحفوظ أولاً بدون GPS
+      Map<String, dynamic>? location = await PrayerTimesService.getSavedLocation();
+      // إذا مفيش موقع محفوظ، نشغل GPS
+      location ??= await PrayerTimesService.checkAndUpdateLocation();
+      if (location != null) {
+        emit(QiblaStaticDirection(
+          cityName: location['city'] ?? 'موقعك الحالي',
+          latitude: location['latitude'],
+          longitude: location['longitude'],
+        ));
+      } else {
+        emit(const QiblaDeviceNotSupported(
+          message: 'لا يمكن تحديد الموقع. تأكد من تفعيل GPS وحاول مرة أخرى.',
+        ));
+      }
+    } catch (e) {
+      emit(QiblaDeviceNotSupported(
+        message: 'لا يمكن تحديد الموقع. تأكد من تفعيل GPS وحاول مرة أخرى.',
+      ));
     }
   }
 

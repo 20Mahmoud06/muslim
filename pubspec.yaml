@@ -38,7 +38,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   lottie: ^3.3.2
   permission_handler: ^12.0.1
-  shared_preferences: ^2.5.4
+  shared_preferences: ^2.5.5
   flutter_screenutil: ^5.9.3
   geolocator: ^13.0.2
   hijri_date: ^1.0.0
@@ -52,6 +52,7 @@ dependencies:
   timezone: ^0.11.0
   equatable: ^2.0.8
   get: ^4.7.3
+  skeletonizer: ^2.1.3
 
 dev_dependencies:
   flutter_test:

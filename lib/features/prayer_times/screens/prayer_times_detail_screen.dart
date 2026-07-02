@@ -6,8 +6,10 @@ import '../../../shared/custom_text.dart';
 import '../../notifications/screens/notification_settings_screen.dart';
 import '../cubit/prayer_times_cubit.dart';
 import '../cubit/prayer_times_state.dart';
+import '../services/prayer_times_service.dart';
 import '../widgets/prayer_detail_app_bar.dart';
 import '../widgets/city_location_card.dart';
+import '../widgets/city_picker_sheet.dart';
 import '../widgets/date_display_card.dart';
 import '../widgets/prayer_row_item.dart';
 import '../widgets/error_state_widget.dart';
@@ -34,6 +36,17 @@ class _PrayerTimesDetailView extends StatelessWidget {
         builder: (context) => const NotificationSettingsScreen(),
       ),
     );
+  }
+
+  Future<void> _showCityPicker(BuildContext context) async {
+    final city = await CityPickerSheet.show(context);
+    if (city == null || !context.mounted) return;
+    await PrayerTimesService.setManualLocation(
+      latitude: city.latitude,
+      longitude: city.longitude,
+      city: city.nameAr,
+    );
+    context.read<PrayerTimesCubit>().loadPrayerTimes();
   }
 
   void _showSnackBar(BuildContext context, String message) {
@@ -95,7 +108,10 @@ class _PrayerTimesDetailView extends StatelessWidget {
               child: Column(
                 children: [
                   SizedBox(height: 20.h),
-                  CityLocationCard(cityName: state.cityName),
+                  CityLocationCard(
+                    cityName: state.cityName,
+                    onRefreshTap: () => _showCityPicker(context),
+                  ),
                   SizedBox(height: 16.h),
                   const DateDisplayCard(),
                   SizedBox(height: 20.h),

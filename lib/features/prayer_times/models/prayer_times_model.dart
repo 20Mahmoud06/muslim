@@ -46,8 +46,8 @@ class PrayerTimesModel {
       maghrib: _toLocalTime(prayerTimes.maghrib),
       isha: _toLocalTime(prayerTimes.isha),
 
-      currentPrayer: current.name ?? '',
-      nextPrayer: next.name ?? '',
+      currentPrayer: current.name,
+      nextPrayer: next.name,
 
       // ⭐ تحويل وقت الصلاة القادمة للتوقيت المحلي
       nextPrayerTime: _toLocalTime(prayerTimes.timeForPrayer(next)),

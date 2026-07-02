@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -20,8 +21,12 @@ Future<void> main() async {
   ]);
 
   tz.initializeTimeZones();
-  await NotificationService.initialize();
-  print('✅ تم تهيئة خدمة الإشعارات');
+  try {
+    await NotificationService.initialize();
+    print('✅ تم تهيئة خدمة الإشعارات');
+  } catch (e) {
+    print('❌ خطأ في تهيئة خدمة الإشعارات: $e');
+  }
 
   // التحقق من حالة الـ onboarding
   final prefs = await SharedPreferences.getInstance();
@@ -38,9 +43,9 @@ Future<void> main() async {
 
   await QuranLibrary.init(
     userBookmarks: {
-      0: [BookmarkModel(id: 0, colorCode: Colors.green.value, name: "أخضر")],
-      1: [BookmarkModel(id: 1, colorCode: Colors.yellow.value, name: "أصفر")],
-      2: [BookmarkModel(id: 2, colorCode: Colors.red.value, name: "أحمر")],
+      0: [BookmarkModel(id: 0, colorCode: Colors.green.toARGB32(), name: "أخضر")],
+      1: [BookmarkModel(id: 1, colorCode: Colors.yellow.toARGB32(), name: "أصفر")],
+      2: [BookmarkModel(id: 2, colorCode: Colors.red.toARGB32(), name: "أحمر")],
     },
   );
 
@@ -59,7 +64,7 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (_, child) {
-        return MaterialApp(
+        return GetMaterialApp(
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             fontFamily: 'cairo',
@@ -72,7 +77,7 @@ class MyApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           onGenerateRoute: AppRouter.generateRoute,
-          initialRoute: RouteNames.splash, // ← ابدأ بالـ splash
+          initialRoute: RouteNames.splash,
         );
       },
     );

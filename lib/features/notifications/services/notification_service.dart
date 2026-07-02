@@ -1,59 +1,109 @@
 import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../prayer_times/models/prayer_times_model.dart';
 import '../constants/notification_constants.dart';
 
 class NotificationService {
+  // فرق الإقامة بالدقائق لكل صلاة
+  static const Map<String, int> iqamahOffsets = {
+    'Fajr': 20,
+    'Dhuhr': 10,
+    'Asr': 10,
+    'Maghrib': 5,
+    'Isha': 10,
+  };
+
+  // ترتيب الصلوات المفروضة
+  static const List<String> fardPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+  static const Map<String, String> arabicPrayerNames = {
+    'Fajr': 'الفجر',
+    'Dhuhr': 'الظهر',
+    'Asr': 'العصر',
+    'Maghrib': 'المغرب',
+    'Isha': 'العشاء',
+  };
+
+  /// تحويل الوقت إلى صيغة 12 ساعة مع (ص/م)
+  static String _formatTo12Hour(DateTime time) {
+    final format = DateFormat('hh:mm', 'ar');
+    final period = DateFormat('a', 'ar').format(time);
+    return '${format.format(time)} $period';
+  }
+
   /// تهيئة الإشعارات
   static Future<void> initialize() async {
-    await AwesomeNotifications().initialize(
-      null,
-      [
-        // قناة إشعارات الصلاة
-        NotificationChannel(
-          channelKey: NotificationConstants.prayerChannelKey,
-          channelName: 'مواقيت الصلاة',
-          channelDescription: 'إشعارات أوقات الصلاة الخمسة',
-          defaultColor: const Color(0xFF004437),
-          ledColor: Colors.white,
-          importance: NotificationImportance.High,
-          playSound: true,
-          enableVibration: true,
-          vibrationPattern: lowVibrationPattern,
-          enableLights: true,
-          channelShowBadge: true,
-          onlyAlertOnce: false,
-          criticalAlerts: false,
-          locked: false,
-        ),
-        // قناة التذكيرات اليومية
-        NotificationChannel(
-          channelKey: NotificationConstants.dailyChannelKey,
-          channelName: 'التذكيرات اليومية',
-          channelDescription: 'تذكيرات القرآن والأذكار اليومية',
-          defaultColor: const Color(0xFF006754),
-          ledColor: Colors.white,
-          importance: NotificationImportance.High,
-          playSound: true,
-          enableVibration: true,
-          vibrationPattern: lowVibrationPattern,
-          enableLights: true,
-          channelShowBadge: true,
-        ),
-      ],
-    );
-
-    await requestPermissions();
+    try {
+      await AwesomeNotifications().initialize(
+        null,
+        [
+          // قناة إشعارات الصلاة
+          NotificationChannel(
+            channelKey: NotificationConstants.prayerChannelKey,
+            channelName: 'مواقيت الصلاة',
+            channelDescription: 'إشعارات أوقات الصلاة الخمسة',
+            defaultColor: const Color(0xFF004437),
+            ledColor: Colors.white,
+            importance: NotificationImportance.High,
+            playSound: true,
+            enableVibration: true,
+            vibrationPattern: lowVibrationPattern,
+            enableLights: true,
+            channelShowBadge: true,
+            onlyAlertOnce: false,
+            criticalAlerts: false,
+            locked: false,
+          ),
+          // قناة التذكيرات اليومية
+          NotificationChannel(
+            channelKey: NotificationConstants.dailyChannelKey,
+            channelName: 'التذكيرات اليومية',
+            channelDescription: 'تذكيرات القرآن والأذكار اليومية',
+            defaultColor: const Color(0xFF006754),
+            ledColor: Colors.white,
+            importance: NotificationImportance.High,
+            playSound: true,
+            enableVibration: true,
+            vibrationPattern: lowVibrationPattern,
+            enableLights: true,
+            channelShowBadge: true,
+          ),
+          // قناة إشعارات الإقامة (صامتة)
+          NotificationChannel(
+            channelKey: NotificationConstants.iqamahChannelKey,
+            channelName: 'مواعيد الإقامة',
+            channelDescription: 'إشعارات صامتة بمواعيد الإقامة والصلاة القادمة',
+            defaultColor: const Color(0xFF004437),
+            ledColor: Colors.white,
+            importance: NotificationImportance.Low,
+            playSound: false,
+            enableVibration: false,
+            enableLights: false,
+            channelShowBadge: false,
+            locked: false,
+          ),
+        ],
+      );
+      await requestPermissions();
+    } catch (e) {
+      debugPrint('❌ خطأ أثناء تهيئة خدمة الإشعارات (AwesomeNotifications): $e');
+    }
   }
 
   static Future<bool> requestPermissions() async {
-    bool isAllowed = await AwesomeNotifications().isNotificationAllowed();
-    if (!isAllowed) {
-      isAllowed = await AwesomeNotifications()
-          .requestPermissionToSendNotifications();
+    try {
+      bool isAllowed = await AwesomeNotifications().isNotificationAllowed();
+      if (!isAllowed) {
+        isAllowed = await AwesomeNotifications()
+            .requestPermissionToSendNotifications();
+      }
+      return isAllowed;
+    } catch (e) {
+      debugPrint('❌ خطأ أثناء طلب أذونات الإشعارات: $e');
+      return false;
     }
-    return isAllowed;
   }
 
   /// جدولة إشعارات الصلاة (متكررة يومياً)
@@ -276,6 +326,120 @@ class NotificationService {
     await AwesomeNotifications().cancel(NotificationConstants.nightMulkId);
     await AwesomeNotifications().cancel(NotificationConstants.dailyWirdId);
     debugPrint('✅ تم إلغاء التذكيرات اليومية');
+  }
+
+  /// جدولة إشعارات الإقامة (صامتة)
+  static Future<void> scheduleIqamahNotifications(
+      PrayerTimesModel prayerTimes) async {
+    await cancelIqamahNotifications();
+
+    final prefs = await SharedPreferences.getInstance();
+    final iqamahEnabled =
+        prefs.getBool(NotificationConstants.iqamahNotificationsKey) ?? true;
+
+    if (!iqamahEnabled) {
+      debugPrint('⚠️ إشعارات الإقامة معطلة');
+      return;
+    }
+
+    final prayers = [
+      (id: 1, name: 'Fajr', time: prayerTimes.fajr),
+      (id: 2, name: 'Dhuhr', time: prayerTimes.dhuhr),
+      (id: 3, name: 'Asr', time: prayerTimes.asr),
+      (id: 4, name: 'Maghrib', time: prayerTimes.maghrib),
+      (id: 5, name: 'Isha', time: prayerTimes.isha),
+    ];
+
+    for (final prayer in prayers) {
+      final offset = iqamahOffsets[prayer.name] ?? 10;
+      final iqamahTime = prayer.time.add(Duration(minutes: offset));
+
+      final iqamahId = prayer.id + 200;
+      final nextPrayerId = prayer.id + 300;
+      final arabicName = arabicPrayerNames[prayer.name] ?? prayer.name;
+
+      // الإشعار 1: وقت الصلاة - الوقت المتبقي للإقامة
+      await AwesomeNotifications().createNotification(
+        content: NotificationContent(
+          id: iqamahId,
+          channelKey: NotificationConstants.iqamahChannelKey,
+          title: '⏳ إشعار الإقامة',
+          body: 'صلاة $arabicName - الإقامة بعد ${offset.toString().padLeft(2, '0')}:00',
+          notificationLayout: NotificationLayout.Default,
+          wakeUpScreen: false,
+          fullScreenIntent: false,
+          category: NotificationCategory.Reminder,
+          criticalAlert: false,
+          autoDismissible: true,
+          locked: false,
+        ),
+        schedule: NotificationCalendar(
+          hour: prayer.time.hour,
+          minute: prayer.time.minute,
+          second: 0,
+          millisecond: 0,
+          repeats: true,
+          allowWhileIdle: true,
+          preciseAlarm: true,
+        ),
+      );
+
+      // الإشعار 2: وقت الإقامة - الصلاة القادمة
+      final nextFard = _getNextFardPrayer(prayer.name, prayerTimes);
+      String nextBody;
+      if (nextFard != null) {
+        final nextTime = prayerTimes.getTimeForPrayer(nextFard);
+        final nextArabicName = arabicPrayerNames[nextFard] ?? nextFard;
+        final timeStr = _formatTo12Hour(nextTime!);
+        nextBody = 'الصلاة القادمة: $nextArabicName - الساعة $timeStr';
+      } else {
+        nextBody = 'انتهت صلوات اليوم';
+      }
+
+      await AwesomeNotifications().createNotification(
+        content: NotificationContent(
+          id: nextPrayerId,
+          channelKey: NotificationConstants.iqamahChannelKey,
+          title: '🕌 موعد الصلاة القادمة',
+          body: nextBody,
+          notificationLayout: NotificationLayout.Default,
+          wakeUpScreen: false,
+          fullScreenIntent: false,
+          category: NotificationCategory.Reminder,
+          criticalAlert: false,
+          autoDismissible: true,
+          locked: false,
+        ),
+        schedule: NotificationCalendar(
+          hour: iqamahTime.hour,
+          minute: iqamahTime.minute,
+          second: 0,
+          millisecond: 0,
+          repeats: true,
+          allowWhileIdle: true,
+          preciseAlarm: true,
+        ),
+      );
+
+      debugPrint('✅ تم جدولة إشعارات الإقامة لصلاة $arabicName');
+    }
+  }
+
+  /// الحصول على الصلاة المفروضة التالية
+  static String? _getNextFardPrayer(
+      String currentPrayer, PrayerTimesModel times) {
+    final index = fardPrayers.indexOf(currentPrayer);
+    if (index < 0 || index >= fardPrayers.length - 1) return null;
+    return fardPrayers[index + 1];
+  }
+
+  /// إلغاء إشعارات الإقامة
+  static Future<void> cancelIqamahNotifications() async {
+    for (int i = 1; i <= 5; i++) {
+      await AwesomeNotifications().cancel(i + 200);
+      await AwesomeNotifications().cancel(i + 300);
+    }
+    debugPrint('✅ تم إلغاء إشعارات الإقامة');
   }
 
   static Future<void> cancelAllNotifications() async {

@@ -64,7 +64,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
       }
     } catch (e) {
       print('خطأ في طلب إذن الإشعارات: $e');
-      _showPermissionSnackBar('حدث خطأ، يرجى المحاولة مرة أخرى');
+      _showPermissionSnackBar('يمكنك تفعيل الإشعارات لاحقاً من الإعدادات');
+      await Future.delayed(const Duration(seconds: 1));
+      if (mounted) {
+        widget.pageController.nextPage(
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeInOut,
+        );
+      }
     } finally {
       if (mounted) {
         setState(() => _isRequesting = false);

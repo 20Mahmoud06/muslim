@@ -24,8 +24,6 @@ class _AllahNameCardState extends State<AllahNameCard>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
-  bool _isPressed = false;
-
   @override
   void initState() {
     super.initState();
@@ -48,16 +46,13 @@ class _AllahNameCardState extends State<AllahNameCard>
   Widget build(BuildContext context) {
     return GestureDetector(
       onTapDown: (_) {
-        setState(() => _isPressed = true);
         _controller.forward();
       },
       onTapUp: (_) {
-        setState(() => _isPressed = false);
         _controller.reverse();
         Future.delayed(const Duration(milliseconds: 100), widget.onTap);
       },
       onTapCancel: () {
-        setState(() => _isPressed = false);
         _controller.reverse();
       },
       child: ScaleTransition(

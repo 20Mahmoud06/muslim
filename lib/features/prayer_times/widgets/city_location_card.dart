@@ -5,10 +5,12 @@ import '../../../shared/custom_text.dart';
 
 class CityLocationCard extends StatelessWidget {
   final String cityName;
+  final VoidCallback? onRefreshTap;
 
   const CityLocationCard({
     super.key,
     required this.cityName,
+    this.onRefreshTap,
   });
 
   @override
@@ -36,8 +38,8 @@ class CityLocationCard extends StatelessWidget {
           ],
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            SizedBox(width: 12.w),
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
@@ -47,12 +49,28 @@ class CityLocationCard extends StatelessWidget {
               child: Icon(Icons.location_on, color: Colors.white, size: 22.sp),
             ),
             SizedBox(width: 12.w),
-            CustomText(
-              text: cityName,
-              fontSize: 18.sp,
-              fontWeight: FontWeight.bold,
-              textColor: Colors.white,
+            Expanded(
+              child: CustomText(
+                text: cityName,
+                fontSize: 18.sp,
+                fontWeight: FontWeight.bold,
+                textColor: Colors.white,
+                textAlign: TextAlign.center,
+              ),
             ),
+            if (onRefreshTap != null)
+              GestureDetector(
+                onTap: onRefreshTap,
+                child: Container(
+                  padding: EdgeInsets.all(8.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Icon(Icons.refresh, color: Colors.white, size: 20.sp),
+                ),
+              ),
+            SizedBox(width: 12.w),
           ],
         ),
       ),

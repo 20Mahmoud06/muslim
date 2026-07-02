@@ -1,8 +1,10 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:muslim/features/qibla/qibla/qibla_cubit.dart';
 import 'package:muslim/features/qibla/qibla/qibla_state.dart';
+import 'package:muslim/features/prayer_times/services/prayer_times_service.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/custom_text.dart';
 import '../widgets/build_error.dart';
@@ -19,6 +21,103 @@ class QiblaScreen extends StatelessWidget {
       child: const _QiblaScreenView(),
     );
   }
+}
+
+Widget _buildStaticDirection(BuildContext context, String cityName, double qiblaAngle) {
+  return Container(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          AppColors.primaryColor.withOpacity(0.05),
+          AppColors.background,
+        ],
+      ),
+    ),
+    child: Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(24.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomText(
+              text: cityName,
+              fontSize: 18.sp,
+              fontWeight: FontWeight.bold,
+              textColor: AppColors.primaryColor,
+            ),
+            SizedBox(height: 32.h),
+            Container(
+              width: 200.w,
+              height: 200.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 20,
+                    spreadRadius: 5,
+                  ),
+                ],
+              ),
+              child: Transform.rotate(
+                angle: qiblaAngle * pi / 180,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.navigation,
+                      color: AppColors.primaryColor,
+                      size: 60.sp,
+                    ),
+                    SizedBox(height: 8.h),
+                    CustomText(
+                      text: '${qiblaAngle.toStringAsFixed(1)}°',
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.bold,
+                      textColor: AppColors.primaryColor,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SizedBox(height: 24.h),
+            Container(
+              padding: EdgeInsets.all(16.w),
+              decoration: BoxDecoration(
+                color: Colors.orange.shade50,
+                borderRadius: BorderRadius.circular(16.r),
+                border: Border.all(color: Colors.orange.shade200),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline, color: Colors.orange, size: 20.sp),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: CustomText(
+                      text: 'جهازك لا يحتوي على حساس البوصلة. تم عرض اتجاه القبلة بشكل ثابت بناءً على موقعك.',
+                      fontSize: 13.sp,
+                      textColor: Colors.orange.shade800,
+                      height: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 32.h),
+            CustomText(
+              text: 'اتجاه القبلة',
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w600,
+              textColor: AppColors.grey,
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _QiblaScreenView extends StatelessWidget {
@@ -231,6 +330,14 @@ class _QiblaScreenView extends StatelessWidget {
 
           if (state is QiblaReady) {
             return const QiblaCompassCustom();
+          }
+
+          if (state is QiblaStaticDirection) {
+            final qiblaAngle = PrayerTimesService.calculateQiblaDirection(
+              state.latitude,
+              state.longitude,
+            );
+            return _buildStaticDirection(context, state.cityName, qiblaAngle);
           }
 
           return const BuildLoading();

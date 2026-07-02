@@ -3,6 +3,7 @@ import 'package:adhan_dart/adhan_dart.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/services/native_location_service.dart';
 import '../models/prayer_times_model.dart';
 import '../../notifications/services/notification_service.dart';
 
@@ -12,16 +13,47 @@ class PrayerTimesService {
   static const String _cityKey = 'saved_city';
   static const String _lastCalculatedDateKey = 'last_calculated_date';
   static const String _lastLocationCheckKey = 'last_location_check';
-  static const double _locationUpdateThresholdKm = 50.0;
+  static const String _manualLocationKey = 'is_manual_location';
+  static const double _locationUpdateThresholdKm = 5.0;
+
+  static bool _permissionRequestInProgress = false;
+
+  static Future<bool> isManualLocation() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_manualLocationKey) ?? false;
+  }
+
+  static Future<void> setManualLocation({
+    required double latitude,
+    required double longitude,
+    required String city,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(_latKey, latitude);
+    await prefs.setDouble(_lonKey, longitude);
+    await prefs.setString(_cityKey, city);
+    await prefs.setBool(_manualLocationKey, true);
+    await prefs.setInt(
+      _lastLocationCheckKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
+    debugPrint('✅ تم تعيين موقع يدوي: $city');
+  }
+
+  static Future<void> clearManualLocation() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_manualLocationKey, false);
+  }
 
   static Future<bool> requestLocationPermission() async {
-    try {
-      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      if (!serviceEnabled) {
-        debugPrint('⚠️ خدمات الموقع غير مفعلة');
-        return false;
-      }
+    // منع طلبات الصلاحية المتزامنة
+    if (_permissionRequestInProgress) {
+      debugPrint('⚠️ طلب صلاحية الموقع قيد التنفيذ بالفعل');
+      return false;
+    }
+    _permissionRequestInProgress = true;
 
+    try {
       LocationPermission permission = await Geolocator.checkPermission();
 
       if (permission == LocationPermission.denied) {
@@ -37,28 +69,114 @@ class PrayerTimesService {
         return false;
       }
 
+      // التحقق من تفعيل خدمة الموقع (باستخدام الكود الأصلي أولاً، ثم جيولوكيتر)
+      bool serviceEnabled = false;
+      try {
+        serviceEnabled = await NativeLocationService.isLocationEnabled();
+      } catch (_) {}
+      if (!serviceEnabled) {
+        try {
+          serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        } catch (e) {
+          debugPrint('⚠️ فشل التحقق من حالة خدمات الموقع: $e');
+        }
+      }
+      if (!serviceEnabled) {
+        debugPrint('⚠️ خدمات الموقع غير مفعلة');
+        return false;
+      }
+
       debugPrint('✅ تم منح صلاحيات الموقع بنجاح');
       return true;
     } catch (e) {
       debugPrint('خطأ في طلب صلاحيات الموقع: $e');
       return false;
+    } finally {
+      _permissionRequestInProgress = false;
     }
   }
 
+  static DateTime? _lastFailedGpsAttempt;
+  static const Duration _gpsRetryCooldown = Duration(minutes: 3);
+
   static Future<Position?> getCurrentLocation() async {
     try {
+      if (_lastFailedGpsAttempt != null &&
+          DateTime.now().difference(_lastFailedGpsAttempt!) < _gpsRetryCooldown) {
+        debugPrint('⏳ تم تجربة GPS مؤخراً وفشلت، انتظار فترة التهدئة');
+        return null;
+      }
+
       final hasPermission = await requestLocationPermission();
       if (!hasPermission) return null;
 
-      Position position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.best,
-        timeLimit: const Duration(seconds: 15),
-      );
+      // المحاولة 0: استخدام الكود الأصلي (LocationManager مباشرة بدون GMS)
+      final nativeResult = await NativeLocationService.getCurrentLocation();
+      if (nativeResult != null) {
+        debugPrint('✅ تم الحصول على الموقع عبر الكود الأصلي (Native LocationManager)');
+        return Position(
+          latitude: nativeResult.latitude,
+          longitude: nativeResult.longitude,
+          accuracy: nativeResult.accuracy,
+          altitude: 0.0,
+          altitudeAccuracy: 0.0,
+          heading: 0.0,
+          headingAccuracy: 0.0,
+          speed: 0.0,
+          speedAccuracy: 0.0,
+          timestamp: DateTime.now(),
+        );
+      }
 
-      debugPrint('✅ تم الحصول على الموقع: ${position.latitude}, ${position.longitude}');
+      // المحاولة 1: استخدام آخر موقع معروف (سريع ولا يحتاج GPS)
+      try {
+        final position = await Geolocator.getLastKnownPosition(
+          forceAndroidLocationManager: true,
+        );
+        if (position != null) {
+          debugPrint('✅ تم الحصول على آخر موقع معروف');
+          return position;
+        }
+      } catch (e) {
+        debugPrint('⚠️ فشل الحصول على آخر موقع معروف: $e');
+      }
+
+      // المحاولة 2: استخدام Fused Location Provider (يعتمد على خدمات جوجل)
+      Position? position;
+      try {
+        position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 6),
+        );
+      } catch (e) {
+        debugPrint('⚠️ فشل الحصول على الموقع عبر خدمات جوجل، جاري المحاولة عبر مدير الموقع الأصلي: $e');
+      }
+
+      // المحاولة 3: استخدام LocationManager الأصلي (يعمل على أجهزة هواوي/هونر بدون خدمات جوجل)
+      if (position == null) {
+        try {
+          position = await Geolocator.getCurrentPosition(
+            locationSettings: AndroidSettings(
+              accuracy: LocationAccuracy.low,
+              forceLocationManager: true,
+              timeLimit: const Duration(seconds: 15),
+            ),
+          );
+        } catch (e) {
+          debugPrint('⚠️ فشل الحصول على الموقع عبر مدير الموقع الأصلي أيضاً: $e');
+        }
+      }
+
+      if (position != null) {
+        debugPrint('✅ تم الحصول على الموقع: ${position.latitude}, ${position.longitude}');
+      } else {
+        _lastFailedGpsAttempt = DateTime.now();
+        debugPrint('❌ فشلت جميع محاولات الحصول على الموقع');
+      }
       return position;
     } catch (e) {
       debugPrint('خطأ في الحصول على الموقع: $e');
+      _lastFailedGpsAttempt = DateTime.now();
       return null;
     }
   }
@@ -148,8 +266,8 @@ class PrayerTimesService {
     }
   }
 
-// مدة صلاحية الموقع المحفوظ = 30 دقيقة
-  static const int _locationCacheMinutes = 30;
+// مدة صلاحية الموقع المحفوظ = 5 دقائق
+  static const int _locationCacheMinutes = 5;
 
   static Future<Map<String, dynamic>?> getSavedLocation() async {
     try {
@@ -183,29 +301,72 @@ class PrayerTimesService {
     }
   }
 
+  static const double _cairoLatitude = 30.0444;
+  static const double _cairoLongitude = 31.2357;
+  static const String _defaultCity = 'القاهرة';
+
   static Future<Map<String, dynamic>?> checkAndUpdateLocation() async {
     try {
+      // لو الموقع يدوي (المستخدم اختار مدينته)، لا نطلب GPS
+      if (await isManualLocation()) {
+        debugPrint('✅ موقع يدوي، استخدام المحفوظ');
+        return await getSavedLocation();
+      }
+
       final savedLocation = await getSavedLocation();
       final bool savedIsFresh = savedLocation?['isFresh'] == true;
+      final bool isFirstLaunch = savedLocation == null;
 
-      // لو الموقع المحفوظ حديث (أقل من 30 دقيقة)، استخدمه مباشرة
       if (savedIsFresh) {
         debugPrint('✅ الموقع المحفوظ حديث، لا حاجة للتحديث');
         return savedLocation;
       }
 
+      if (!isFirstLaunch &&
+          _lastFailedGpsAttempt != null &&
+          DateTime.now().difference(_lastFailedGpsAttempt!) < _gpsRetryCooldown) {
+        debugPrint('⏳ GPS في فترة تهدئة، استخدام الموقع المحفوظ');
+        return savedLocation;
+      }
+
       debugPrint('🔄 الموقع قديم أو غير موجود، جاري التحقق من الموقع الحالي...');
+
+      if (isFirstLaunch) {
+        final lastKnown = await NativeLocationService.getLastKnownLocation();
+        if (lastKnown != null) {
+          debugPrint('✅ تم الحصول على آخر موقع معروف عبر Native Location');
+          final cityName = await getCityName(
+            lastKnown.latitude,
+            lastKnown.longitude,
+          );
+          final finalCity = cityName ?? _defaultCity;
+          await saveLocation(lastKnown.latitude, lastKnown.longitude, finalCity);
+          return {
+            'latitude': lastKnown.latitude,
+            'longitude': lastKnown.longitude,
+            'city': finalCity,
+          };
+        }
+      }
 
       final currentPosition = await getCurrentLocation();
 
       if (currentPosition == null) {
-        debugPrint('⚠️ لا يمكن الحصول على الموقع الحالي، استخدام المحفوظ');
-        if (savedLocation != null) {
-          // حدّث وقت الـ check حتى لو فشلنا
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setInt(_lastLocationCheckKey,
-              DateTime.now().millisecondsSinceEpoch);
+        debugPrint('⚠️ لا يمكن الحصول على الموقع الحالي');
+        if (isFirstLaunch) {
+          debugPrint('📍 أول تشغيل، استخدام الموقع الافتراضي: $_defaultCity');
+          await saveLocation(_cairoLatitude, _cairoLongitude, _defaultCity);
+          return {
+            'latitude': _cairoLatitude,
+            'longitude': _cairoLongitude,
+            'city': _defaultCity,
+          };
         }
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt(
+          _lastLocationCheckKey,
+          DateTime.now().millisecondsSinceEpoch,
+        );
         return savedLocation;
       }
 
@@ -222,13 +383,13 @@ class PrayerTimesService {
         debugPrint('📍 المسافة: ${distanceKm.toStringAsFixed(2)} كم');
 
         if (distanceKm <= _locationUpdateThresholdKm) {
-          // نفس المنطقة تقريباً، حدّث الـ timestamp بس
           debugPrint('📍 نفس المنطقة، تحديث الوقت فقط');
           final prefs = await SharedPreferences.getInstance();
-          await prefs.setInt(_lastLocationCheckKey,
-              DateTime.now().millisecondsSinceEpoch);
+          await prefs.setInt(
+            _lastLocationCheckKey,
+            DateTime.now().millisecondsSinceEpoch,
+          );
 
-          // لو اسم المدينة فاضي، حاول تجيبه
           if (savedLocation['city'] == 'موقعك الحالي') {
             final cityName = await getCityName(
               currentPosition.latitude,
@@ -255,10 +416,12 @@ class PrayerTimesService {
         currentPosition.longitude,
       );
 
-      final finalCity = cityName ?? await _getAdminAreaName(
-        currentPosition.latitude,
-        currentPosition.longitude,
-      ) ?? 'موقعك الحالي';
+      final finalCity = cityName ??
+          await _getAdminAreaName(
+            currentPosition.latitude,
+            currentPosition.longitude,
+          ) ??
+          (savedLocation?['city'] ?? _defaultCity);
 
       await saveLocation(
         currentPosition.latitude,
@@ -273,7 +436,15 @@ class PrayerTimesService {
       };
     } catch (e) {
       debugPrint('خطأ في checkAndUpdateLocation: $e');
-      return await getSavedLocation();
+      final saved = await getSavedLocation();
+      if (saved != null) return saved;
+      // في حال وجود خطأ ولا يوجد موقع محفوظ، استخدم الافتراضي
+      await saveLocation(_cairoLatitude, _cairoLongitude, _defaultCity);
+      return {
+        'latitude': _cairoLatitude,
+        'longitude': _cairoLongitude,
+        'city': _defaultCity,
+      };
     }
   }
 
@@ -354,8 +525,9 @@ class PrayerTimesService {
 
       if (lastCalculated != todayStr) {
         await NotificationService.schedulePrayerNotifications(prayerTimes);
+        await NotificationService.scheduleIqamahNotifications(prayerTimes);
         await prefs.setString(_lastCalculatedDateKey, todayStr);
-        debugPrint('✅ تم جدولة إشعارات الصلاة ليوم جديد');
+        debugPrint('✅ تم جدولة إشعارات الصلاة والإقامة ليوم جديد');
       } else {
         debugPrint('ℹ️ الإشعارات مجدولة بالفعل لهذا اليوم');
       }

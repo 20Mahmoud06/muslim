@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
-import '../../../core/constants/app_colors.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import '../../../shared/custom_text.dart';
+import '../../hijri_calendar/model/hijri_date_result.dart';
 import '../../prayer_times/models/prayer_times_model.dart';
 import '../../prayer_times/services/prayer_times_service.dart';
-import '../../hijri_calendar/model/hijri_date_result.dart';
+import '../../prayer_times/widgets/city_picker_sheet.dart';
 import '../../hijri_calendar/services/hijri_date_service.dart';
-import 'home_pattern_painter.dart';
+import 'heading_background.dart';
+import 'hijri_date_tile.dart';
+import 'next_prayer_label.dart';
+import 'countdown_display.dart';
+import 'city_selector.dart';
+import 'location_fallback.dart';
 
 class Heading extends StatefulWidget {
   const Heading({super.key});
@@ -18,19 +24,19 @@ class Heading extends StatefulWidget {
 
 class _HeadingState extends State<Heading> {
   PrayerTimesModel? _prayerTimes;
-  String _cityName = 'جاري التحميل...';
   String _countdown = '٠٠:٠٠:٠٠';
   Timer? _countdownTimer;
   HijriDateResult? _hijriDate;
+  bool _isLoading = true;
+  bool _locationFailed = false;
+  String _cityName = 'جاري التحميل...';
 
   @override
   void initState() {
     super.initState();
-    // ✅ نسمع على الـ notifier أولاً قبل أي حاجة
     HijriDateService.adjustmentNotifier.addListener(_onAdjustmentChanged);
     _loadPrayerTimes();
     _startCountdownTimer();
-    // ✅ نحمل التاريخ بعد أول frame عشان نضمن إن الـ repository خلص تحميله
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadHijriDate());
   }
 
@@ -48,6 +54,12 @@ class _HeadingState extends State<Heading> {
     if (mounted) setState(() => _hijriDate = date);
   }
 
+  Future<void> _onHijriTap() async {
+    await Navigator.pushNamed(context, '/hijri_calendar');
+    HijriDateService.clearCache();
+    _loadHijriDate();
+  }
+
   String _getNextPrayerNameInArabic() {
     if (_prayerTimes == null) return '...';
     String prayerName =
@@ -63,10 +75,31 @@ class _HeadingState extends State<Heading> {
     }
   }
 
+  Future<void> _showCityPicker() async {
+    final city = await CityPickerSheet.show(context);
+    if (city != null && mounted) {
+      await PrayerTimesService.setManualLocation(
+        latitude: city.latitude,
+        longitude: city.longitude,
+        city: city.nameAr,
+      );
+      await _loadPrayerTimes();
+    }
+  }
+
   Future<void> _loadPrayerTimes() async {
+    setState(() {
+      _isLoading = true;
+      _locationFailed = false;
+    });
     try {
-      final location = await PrayerTimesService.checkAndUpdateLocation();
-      if (location != null) {
+      final location = await PrayerTimesService.checkAndUpdateLocation()
+          .timeout(const Duration(seconds: 8), onTimeout: () {
+        debugPrint('⏰ انتهت مهلة تحميل الموقع في الـ Heading');
+        return null;
+      });
+
+      if (location != null && mounted) {
         final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
           latitude: location['latitude'],
           longitude: location['longitude'],
@@ -75,11 +108,23 @@ class _HeadingState extends State<Heading> {
           setState(() {
             _prayerTimes = prayerTimes;
             _cityName = location['city'] ?? 'موقعك الحالي';
+            _isLoading = false;
+            _locationFailed = false;
           });
         }
+      } else if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _locationFailed = true;
+        });
       }
     } catch (_) {
-      if (mounted) setState(() => _cityName = 'غير محدد');
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _locationFailed = true;
+        });
+      }
     }
   }
 
@@ -93,11 +138,19 @@ class _HeadingState extends State<Heading> {
           final h = difference.inHours.toString().padLeft(2, '0');
           final m = (difference.inMinutes % 60).toString().padLeft(2, '0');
           final s = (difference.inSeconds % 60).toString().padLeft(2, '0');
-          if (mounted) {
-            setState(() {
-              _countdown = HijriDateService.toArabicNumbers('$h:$m:$s');
-            });
-          }
+          final arabicH = h.replaceAll('0', '٠').replaceAll('1', '١')
+              .replaceAll('2', '٢').replaceAll('3', '٣').replaceAll('4', '٤')
+              .replaceAll('5', '٥').replaceAll('6', '٦').replaceAll('7', '٧')
+              .replaceAll('8', '٨').replaceAll('9', '٩');
+          final arabicM = m.replaceAll('0', '٠').replaceAll('1', '١')
+              .replaceAll('2', '٢').replaceAll('3', '٣').replaceAll('4', '٤')
+              .replaceAll('5', '٥').replaceAll('6', '٦').replaceAll('7', '٧')
+              .replaceAll('8', '٨').replaceAll('9', '٩');
+          final arabicS = s.replaceAll('0', '٠').replaceAll('1', '١')
+              .replaceAll('2', '٢').replaceAll('3', '٣').replaceAll('4', '٤')
+              .replaceAll('5', '٥').replaceAll('6', '٦').replaceAll('7', '٧')
+              .replaceAll('8', '٨').replaceAll('9', '٩');
+          setState(() => _countdown = '$arabicH:$arabicM:$arabicS');
         }
       }
     });
@@ -105,116 +158,55 @@ class _HeadingState extends State<Heading> {
 
   @override
   Widget build(BuildContext context) {
-    final double headerHeight = MediaQuery.sizeOf(context).height / 3.h;
+    return HeadingBackground(
+      child: Skeletonizer(
+        enabled: _isLoading,
+        effect: ShimmerEffect(
+            baseColor: Colors.white.withValues(alpha: 0.1),
+            highlightColor: Colors.white.withValues(alpha: 0.3)),
+        child: _locationFailed ? _buildFallbackContent() : _buildContent(),
+      ),
+    );
+  }
 
-    return SizedBox(
-      width: double.infinity,
-      height: headerHeight,
-      child: Stack(
-        children: [
-          Container(width: double.infinity, height: headerHeight,
-              color: AppColors.primaryColor),
-          Positioned.fill(child: CustomPaint(painter: HomePatternPainter())),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10.0.w, vertical: 2.h),
-            child: Column(
+  Widget _buildFallbackContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 16.h),
+        HijriDateTile(hijriDate: _hijriDate, onTap: _onHijriTap),
+        SizedBox(height: 60.h),
+        LocationFallback(onCityPick: _showCityPicker),
+      ],
+    );
+  }
+
+  Widget _buildContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: 10.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        GestureDetector(
-                          onTap: () async {
-                            await Navigator.pushNamed(context, '/hijri_calendar');
-                            HijriDateService.clearCache();
-                            _loadHijriDate();
-                          },
-                          child: Row(
-                            children: [
-                              Icon(Icons.calendar_month_outlined,
-                                  color: Colors.white, size: 20.sp),
-                              SizedBox(width: 5.w),
-                              _hijriDate != null
-                                  ? CustomText(
-                                text: HijriDateService.toArabicNumbers(
-                                  '${_hijriDate!.hDay} '
-                                      '${HijriDateService.getArabicMonthName(_hijriDate!.hMonth)} '
-                                      '${_hijriDate!.hYear}هـ',
-                                ),
-                                textColor: Colors.white,
-                                fontSize: 15.sp,
-                              )
-                                  : CustomText(
-                                text: 'جاري التحميل...',
-                                textColor: Colors.white,
-                                fontSize: 15.sp,
-                              ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
-                        Row(
-                          children: [
-                            SizedBox(width: 5.w),
-                            RichText(
-                              text: TextSpan(
-                                style: DefaultTextStyle.of(context).style,
-                                children: [
-                                  TextSpan(
-                                    text: 'الصلاة القادمة: ',
-                                    style: TextStyle(fontSize: 15.sp,
-                                        color: Colors.white, fontFamily: 'cairo'),
-                                  ),
-                                  TextSpan(
-                                    text: _getNextPrayerNameInArabic(),
-                                    style: TextStyle(color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15.sp, fontFamily: 'cairo'),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 10.h),
-                      ],
-                    ),
-                    Image.asset('assets/logo/quran-small.png', width: 70.w),
-                  ],
+                HijriDateTile(hijriDate: _hijriDate, onTap: _onHijriTap),
+                SizedBox(height: 12.h),
+                NextPrayerLabel(
+                  nextPrayerName: _prayerTimes != null ? _getNextPrayerNameInArabic() : null,
                 ),
                 SizedBox(height: 10.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SizedBox(width: 5.w),
-                    CustomText(
-                      text: _countdown,
-                      textColor: Colors.white,
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 5.sp,
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8.h),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.location_on, color: Colors.white, size: 20.sp),
-                    SizedBox(width: 5.w),
-                    CustomText(text: _cityName,
-                        textColor: Colors.white, fontSize: 15.sp),
-                  ],
-                ),
               ],
             ),
-          ),
-        ],
-      ),
+            Image.asset('assets/logo/quran-small.png', width: 70.w),
+          ],
+        ),
+        SizedBox(height: 10.h),
+        CountdownDisplay(countdown: _countdown),
+        SizedBox(height: 15.h),
+        CitySelector(cityName: _cityName, onTap: _showCityPicker),
+      ],
     );
   }
 }

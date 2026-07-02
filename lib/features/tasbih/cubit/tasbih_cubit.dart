@@ -134,14 +134,15 @@ class TasbihCubit extends Cubit<TasbihState> {
   }
 
   // Set custom goal
-  void setCustomGoal(int goal) {
+  void setCustomGoal(int goal, {int? index}) {
     if (state is! TasbihLoaded) return;
 
     final currentState = state as TasbihLoaded;
+    final targetIndex = index ?? currentState.goalIndex;
 
-    if (currentState.goalIndex == currentState.goals.length) {
+    if (targetIndex == currentState.goals.length) {
       emit(currentState.copyWith(customGoal1: goal));
-    } else if (currentState.goalIndex == currentState.goals.length + 1) {
+    } else if (targetIndex == currentState.goals.length + 1) {
       emit(currentState.copyWith(customGoal2: goal));
     }
     _saveData();
@@ -185,6 +186,22 @@ class TasbihCubit extends Cubit<TasbihState> {
         currentState.tasbihList[index].isCustom) {
       final newList = List<TasbihItem>.from(currentState.tasbihList);
       newList[index] = TasbihItem(arabicText: text, isCustom: true);
+
+      emit(currentState.copyWith(tasbihList: newList));
+      await _saveData();
+    }
+  }
+
+  // Clear custom tasbih text (reset to empty slot)
+  Future<void> clearCustomTasbih(int index) async {
+    if (state is! TasbihLoaded) return;
+
+    final currentState = state as TasbihLoaded;
+
+    if (index < currentState.tasbihList.length &&
+        currentState.tasbihList[index].isCustom) {
+      final newList = List<TasbihItem>.from(currentState.tasbihList);
+      newList[index] = TasbihItem(arabicText: '', isCustom: true);
 
       emit(currentState.copyWith(tasbihList: newList));
       await _saveData();

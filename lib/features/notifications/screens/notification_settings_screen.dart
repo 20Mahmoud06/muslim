@@ -247,6 +247,22 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
 
               SizedBox(height: 24.h),
 
+              // إشعارات الإقامة
+              const NotificationSectionHeader(title: 'إشعارات الإقامة'),
+              SizedBox(height: 12.h),
+              NotificationCard(
+                icon: Icons.timer_outlined,
+                title: 'إشعارات مواعيد الإقامة',
+                subtitle: 'إشعار صامت عند وقت الصلاة بمتبقي الإقامة وعند الإقامة بالصلاة القادمة',
+                value: state.iqamahNotificationsEnabled,
+                onChanged: (value) => context
+                    .read<NotificationSettingsCubit>()
+                    .toggleIqamahNotifications(value),
+                color: AppColors.primaryColor,
+              ),
+
+              SizedBox(height: 24.h),
+
               // التذكيرات اليومية
               const NotificationSectionHeader(title: 'التذكيرات اليومية'),
               SizedBox(height: 12.h),
