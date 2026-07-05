@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:quran_library/quran_library.dart';
 import '../../../core/constants/app_colors.dart';
+import '../widgets/quran_font_size_slider.dart';
 
 class QuranScreen extends StatelessWidget {
   const QuranScreen({super.key});
@@ -137,6 +138,7 @@ class QuranScreen extends StatelessWidget {
           textColor: textColor,
           accentColor: secondary,
           backgroundColor: Colors.white,
+          customTopBarWidgets: [const QuranFontSizeButton()],
         ),
 
         indexTabStyle: IndexTabStyle.defaults(isDark: false, context: context).copyWith(

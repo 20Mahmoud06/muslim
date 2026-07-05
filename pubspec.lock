@@ -824,10 +824,9 @@ packages:
   quran_library:
     dependency: "direct main"
     description:
-      name: quran_library
-      sha256: "3022aeb7ab8fbd5ddf364292c8fb1b273d69e9ac67d047b2d3cef2cd89a86538"
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/quran_library"
+      relative: true
+    source: path
     version: "2.3.5"
   rxdart:
     dependency: transitive

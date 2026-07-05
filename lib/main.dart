@@ -10,6 +10,7 @@ import 'core/routes/route_names.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:muslim/features/notifications/services/notification_service.dart';
+import 'package:muslim/features/quran/widgets/quran_font_size_slider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,6 +49,8 @@ Future<void> main() async {
       2: [BookmarkModel(id: 2, colorCode: Colors.red.toARGB32(), name: "أحمر")],
     },
   );
+
+  QuranFontSizeSlider.restoreSavedScale();
 
   FlutterNativeSplash.remove();
 

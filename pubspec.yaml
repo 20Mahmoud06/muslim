@@ -44,7 +44,8 @@ dependencies:
   hijri_date: ^1.0.0
   adhan_dart: ^1.2.0
   intl: ^0.20.2
-  quran_library: ^2.3.5
+  quran_library:
+    path: packages/quran_library
   flutter_bloc: ^9.1.1
   flutter_qiblah: ^3.1.0+1
   awesome_notifications: ^0.10.1
