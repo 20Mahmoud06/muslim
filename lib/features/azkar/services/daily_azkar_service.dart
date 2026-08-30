@@ -1,5 +1,6 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/azkar_model.dart';
@@ -42,7 +43,7 @@ class DailyAzkarService {
       // إذا لم توجد الفئة أو كانت فارغة، اختر عشوائياً
       return _getRandomZikr(data);
     } catch (e) {
-      print('Error loading daily zikr: $e');
+      debugPrint('Error loading daily zikr: $e');
       return null;
     }
   }
@@ -94,7 +95,7 @@ class DailyAzkarService {
 
       return [];
     } catch (e) {
-      print('Error loading azkar for category $categoryName: $e');
+      debugPrint('Error loading azkar for category $categoryName: $e');
       return [];
     }
   }

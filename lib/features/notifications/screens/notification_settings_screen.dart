@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:muslim/features/notifications/cubit/notifications_cubit.dart';
@@ -58,7 +58,7 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
   Future<void> _showScheduledNotifications(BuildContext context) async {
     final scheduled = await NotificationService.getScheduledNotifications();
 
-    if (!mounted) return;
+    if (!context.mounted) return;
 
     showDialog(
       context: context,
@@ -202,10 +202,10 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
               Container(
                 padding: EdgeInsets.all(16.w),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryColor.withOpacity(0.1),
+                  color: AppColors.primaryColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12.r),
                   border: Border.all(
-                    color: AppColors.primaryColor.withOpacity(0.3),
+                    color: AppColors.primaryColor.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(

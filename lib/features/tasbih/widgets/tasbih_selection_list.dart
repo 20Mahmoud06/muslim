@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/constants/app_colors.dart';
@@ -66,8 +66,8 @@ class TasbihSelectionList extends StatelessWidget {
                     boxShadow: [
                       BoxShadow(
                         color: isSelected
-                            ? AppColors.lightGreen.withOpacity(0.3)
-                            : Colors.grey.withOpacity(0.1),
+                            ? AppColors.lightGreen.withValues(alpha: 0.3)
+                            : Colors.grey.withValues(alpha: 0.1),
                         blurRadius: 8.r,
                         offset: const Offset(0, 4),
                       ),
@@ -104,8 +104,8 @@ class TasbihSelectionList extends StatelessWidget {
                                   padding: EdgeInsets.all(6.r),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? Colors.white.withOpacity(0.3)
-                                        : AppColors.primaryColor.withOpacity(0.1),
+                                        ? Colors.white.withValues(alpha: 0.3)
+                                        : AppColors.primaryColor.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
                                   child: Icon(
@@ -125,8 +125,8 @@ class TasbihSelectionList extends StatelessWidget {
                                   padding: EdgeInsets.all(6.r),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? Colors.white.withOpacity(0.3)
-                                        : Colors.red.withOpacity(0.1),
+                                        ? Colors.white.withValues(alpha: 0.3)
+                                        : Colors.red.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
                                   child: Icon(
@@ -186,8 +186,8 @@ class TasbihSelectionList extends StatelessWidget {
           boxShadow: [
             BoxShadow(
               color: isSelected
-                  ? AppColors.lightGreen.withOpacity(0.3)
-                  : Colors.grey.withOpacity(0.1),
+                  ? AppColors.lightGreen.withValues(alpha: 0.3)
+                  : Colors.grey.withValues(alpha: 0.1),
               blurRadius: 8.r,
               offset: const Offset(0, 4),
             ),

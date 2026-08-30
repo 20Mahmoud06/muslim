@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
@@ -63,10 +63,10 @@ class HijriAdjustmentDialog extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(14.w),
               decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.05),
+                color: AppColors.primaryColor.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(
-                  color: AppColors.primaryColor.withOpacity(0.2),
+                  color: AppColors.primaryColor.withValues(alpha: 0.2),
                   width: 1,
                 ),
               ),
@@ -128,13 +128,13 @@ class HijriAdjustmentDialog extends StatelessWidget {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              AppColors.primaryColor.withOpacity(0.1),
-                              AppColors.lightGreen.withOpacity(0.1),
+                              AppColors.primaryColor.withValues(alpha: 0.1),
+                              AppColors.lightGreen.withValues(alpha: 0.1),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(16.r),
                           border: Border.all(
-                            color: AppColors.primaryColor.withOpacity(0.3),
+                            color: AppColors.primaryColor.withValues(alpha: 0.3),
                             width: 1.5,
                           ),
                         ),
@@ -188,7 +188,7 @@ class HijriAdjustmentDialog extends StatelessWidget {
                                         text: '$originalDays يوم',
                                         fontSize: 20.sp,
                                         fontWeight: FontWeight.bold,
-                                        textColor: AppColors.grey.withOpacity(0.6),
+                                        textColor: AppColors.grey.withValues(alpha: 0.6),
                                       ),
                                     ],
                                   ),
@@ -237,7 +237,7 @@ class HijriAdjustmentDialog extends StatelessWidget {
                               gradient: LinearGradient(
                                 colors: [
                                   AppColors.lightGreen,
-                                  AppColors.secondaryColor.withOpacity(0.8),
+                                  AppColors.secondaryColor.withValues(alpha: 0.8),
                                 ],
                               ),
                               onTap: () async {
@@ -327,13 +327,13 @@ class HijriAdjustmentDialog extends StatelessWidget {
           border: Border.all(
             color: isActive
                 ? Colors.transparent
-                : AppColors.primaryColor.withOpacity(0.2),
+                : AppColors.primaryColor.withValues(alpha: 0.2),
             width: 1.5,
           ),
           boxShadow: isActive
               ? [
             BoxShadow(
-              color: AppColors.primaryColor.withOpacity(0.3),
+              color: AppColors.primaryColor.withValues(alpha: 0.3),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -359,7 +359,7 @@ class HijriAdjustmentDialog extends StatelessWidget {
               text: subtitle,
               fontSize: 11.sp,
               textColor: isActive
-                  ? Colors.white.withOpacity(0.9)
+                  ? Colors.white.withValues(alpha: 0.9)
                   : AppColors.grey,
             ),
           ],

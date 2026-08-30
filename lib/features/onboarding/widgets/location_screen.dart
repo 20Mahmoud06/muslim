@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 import 'package:muslim/features/onboarding/widgets/custom_onboarding.dart';
@@ -97,7 +97,7 @@ class _LocationScreenState extends State<LocationScreen> {
 
       // 1. حفظ أن الـ onboarding تم إكماله
       await prefs.setBool('onboarding_done', true);
-      print('✅ تم حفظ حالة الـ onboarding');
+      debugPrint('✅ تم حفظ حالة الـ onboarding');
 
       // 2. محاولة الحصول على الموقع وحساب مواقيت الصلاة
       final position = await PrayerTimesService.getCurrentLocation();
@@ -110,7 +110,7 @@ class _LocationScreenState extends State<LocationScreen> {
         );
 
         if (prayerTimes != null) {
-          print('✅ تم حساب مواقيت الصلاة وجدولة الإشعارات');
+          debugPrint('✅ تم حساب مواقيت الصلاة وجدولة الإشعارات');
         }
 
         // حفظ الموقع
@@ -124,14 +124,14 @@ class _LocationScreenState extends State<LocationScreen> {
           city ?? 'موقعك الحالي',
         );
       } else {
-        print('⚠️ لم يتم الحصول على الموقع');
+        debugPrint('⚠️ لم يتم الحصول على الموقع');
       }
 
       // 3. جدولة التذكيرات اليومية (الجمعة، سورة الملك، الورد)
       final dailyRemindersEnabled = prefs.getBool('notification_permission') ?? false;
       if (dailyRemindersEnabled) {
         await NotificationService.scheduleDailyReminders();
-        print('✅ تم جدولة التذكيرات اليومية');
+        debugPrint('✅ تم جدولة التذكيرات اليومية');
       }
 
       // 4. الانتقال للصفحة الرئيسية
@@ -139,12 +139,13 @@ class _LocationScreenState extends State<LocationScreen> {
         Navigator.pushReplacementNamed(context, RouteNames.home);
       }
     } catch (e) {
-      print('خطأ في إكمال الـ onboarding: $e');
+      debugPrint('خطأ في إكمال الـ onboarding: $e');
 
       // حتى لو حصل خطأ، ننتقل للصفحة الرئيسية
       if (mounted) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('onboarding_done', true);
+        if (!mounted) return;
         Navigator.pushReplacementNamed(context, RouteNames.home);
       }
     } finally {
@@ -191,7 +192,7 @@ class _LocationScreenState extends State<LocationScreen> {
             if (mounted) await _completeOnboarding();
           }
         } catch (e) {
-          print('خطأ في طلب إذن الموقع: $e');
+          debugPrint('خطأ في طلب إذن الموقع: $e');
           _showPermissionSnackBar('سيتم استخدام موقع تقريبي');
           await Future.delayed(const Duration(seconds: 2));
           if (mounted) await _completeOnboarding();

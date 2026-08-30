@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:hijri_date/hijri_date.dart';
@@ -30,21 +30,21 @@ class LocationHeader extends StatelessWidget {
           end: Alignment.bottomLeft,
           colors: [
             AppColors.primaryColor,
-            AppColors.primaryColor.withOpacity(0.9),
-            AppColors.secondaryColor.withOpacity(0.85),
+            AppColors.primaryColor.withValues(alpha: 0.9),
+            AppColors.secondaryColor.withValues(alpha: 0.85),
           ],
           stops: const [0.0, 0.5, 1.0],
         ),
         borderRadius: BorderRadius.circular(24.r),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryColor.withOpacity(0.35),
+            color: AppColors.primaryColor.withValues(alpha: 0.35),
             blurRadius: 20,
             offset: const Offset(0, 10),
             spreadRadius: 2,
           ),
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 4),
           ),
@@ -60,20 +60,20 @@ class LocationHeader extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Colors.white.withOpacity(0.25),
-                    Colors.white.withOpacity(0.15),
+                    Colors.white.withValues(alpha: 0.25),
+                    Colors.white.withValues(alpha: 0.15),
                   ],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
                 borderRadius: BorderRadius.circular(16.r),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.35),
+                  color: Colors.white.withValues(alpha: 0.35),
                   width: 1.5,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 8,
                     offset: Offset(0, 4),
                   ),
@@ -85,7 +85,7 @@ class LocationHeader extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.all(6.w),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                     child: Icon(
@@ -104,7 +104,7 @@ class LocationHeader extends StatelessWidget {
                   SizedBox(width: 10.w),
                   Icon(
                     Icons.arrow_drop_down_circle_outlined,
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withValues(alpha: 0.9),
                     size: 22.sp,
                   ),
                 ],
@@ -118,10 +118,10 @@ class LocationHeader extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(16.w),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(16.r),
               border: Border.all(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 width: 1,
               ),
             ),
@@ -133,7 +133,7 @@ class LocationHeader extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.calendar_today,
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       size: 16.sp,
                     ),
                     SizedBox(width: 8.w),
@@ -156,7 +156,7 @@ class LocationHeader extends StatelessWidget {
                     gradient: LinearGradient(
                       colors: [
                         Colors.transparent,
-                        Colors.white.withOpacity(0.3),
+                        Colors.white.withValues(alpha: 0.3),
                         Colors.transparent,
                       ],
                     ),
@@ -171,7 +171,7 @@ class LocationHeader extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.star_border_rounded,
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                       size: 16.sp,
                     ),
                     SizedBox(width: 8.w),

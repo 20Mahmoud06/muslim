@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
@@ -36,7 +36,7 @@ class PrayerCard extends StatelessWidget {
           end: Alignment.bottomLeft,
           colors: [
             AppColors.primaryColor,
-            AppColors.primaryColor.withOpacity(0.85),
+            AppColors.primaryColor.withValues(alpha: 0.85),
             AppColors.secondaryColor,
           ],
           stops: const [0.0, 0.5, 1.0],
@@ -46,19 +46,19 @@ class PrayerCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
           color: isNext
-              ? AppColors.lightGreen.withOpacity(0.6)
+              ? AppColors.lightGreen.withValues(alpha: 0.6)
               : isCurrent
               ? Colors.transparent
-              : AppColors.lightGrey.withOpacity(0.2),
+              : AppColors.lightGrey.withValues(alpha: 0.2),
           width: isNext ? 2.5 : 1,
         ),
         boxShadow: [
           BoxShadow(
             color: isCurrent
-                ? AppColors.primaryColor.withOpacity(0.35)
+                ? AppColors.primaryColor.withValues(alpha: 0.35)
                 : isNext
-                ? AppColors.lightGreen.withOpacity(0.15)
-                : Colors.black.withOpacity(0.04),
+                ? AppColors.lightGreen.withValues(alpha: 0.15)
+                : Colors.black.withValues(alpha: 0.04),
             blurRadius: isCurrent ? 16 : isNext ? 10 : 8,
             offset: Offset(0, isCurrent ? 8 : isNext ? 5 : 3),
             spreadRadius: isCurrent ? 1 : 0,
@@ -99,16 +99,16 @@ class PrayerCard extends StatelessWidget {
                       gradient: isCurrent
                           ? LinearGradient(
                         colors: [
-                          Colors.white.withOpacity(0.25),
-                          Colors.white.withOpacity(0.15),
+                          Colors.white.withValues(alpha: 0.25),
+                          Colors.white.withValues(alpha: 0.15),
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       )
                           : LinearGradient(
                         colors: [
-                          AppColors.primaryColor.withOpacity(0.12),
-                          AppColors.secondaryColor.withOpacity(0.08),
+                          AppColors.primaryColor.withValues(alpha: 0.12),
+                          AppColors.secondaryColor.withValues(alpha: 0.08),
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -116,8 +116,8 @@ class PrayerCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16.r),
                       border: Border.all(
                         color: isCurrent
-                            ? Colors.white.withOpacity(0.3)
-                            : AppColors.primaryColor.withOpacity(0.15),
+                            ? Colors.white.withValues(alpha: 0.3)
+                            : AppColors.primaryColor.withValues(alpha: 0.15),
                         width: 1,
                       ),
                     ),
@@ -148,10 +148,10 @@ class PrayerCard extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.25),
+                              color: Colors.white.withValues(alpha: 0.25),
                               borderRadius: BorderRadius.circular(8.r),
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha: 0.3),
                                 width: 1,
                               ),
                             ),
@@ -199,13 +199,13 @@ class PrayerCard extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
                     decoration: BoxDecoration(
                       color: isCurrent
-                          ? Colors.white.withOpacity(0.2)
-                          : AppColors.primaryColor.withOpacity(0.08),
+                          ? Colors.white.withValues(alpha: 0.2)
+                          : AppColors.primaryColor.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(14.r),
                       border: Border.all(
                         color: isCurrent
-                            ? Colors.white.withOpacity(0.3)
-                            : AppColors.primaryColor.withOpacity(0.12),
+                            ? Colors.white.withValues(alpha: 0.3)
+                            : AppColors.primaryColor.withValues(alpha: 0.12),
                         width: 1,
                       ),
                     ),
@@ -224,7 +224,7 @@ class PrayerCard extends StatelessWidget {
                           text: period,
                           fontSize: 11.sp,
                           textColor: isCurrent
-                              ? Colors.white.withOpacity(0.85)
+                              ? Colors.white.withValues(alpha: 0.85)
                               : AppColors.grey,
                           fontWeight: FontWeight.w600,
                         ),

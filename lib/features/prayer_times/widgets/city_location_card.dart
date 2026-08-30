@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/custom_text.dart';
@@ -31,7 +31,7 @@ class CityLocationCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(18.r),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primaryColor.withOpacity(0.35),
+              color: AppColors.primaryColor.withValues(alpha: 0.35),
               blurRadius: 15,
               offset: Offset(0, 8),
             ),
@@ -43,7 +43,7 @@ class CityLocationCard extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(10.r),
               ),
               child: Icon(Icons.location_on, color: Colors.white, size: 22.sp),
@@ -64,7 +64,7 @@ class CityLocationCard extends StatelessWidget {
                 child: Container(
                   padding: EdgeInsets.all(8.w),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Icon(Icons.refresh, color: Colors.white, size: 20.sp),

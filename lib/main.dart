@@ -1,3 +1,5 @@
+﻿// ignore_for_file: depend_on_referenced_packages
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter/services.dart';
@@ -24,9 +26,9 @@ Future<void> main() async {
   tz.initializeTimeZones();
   try {
     await NotificationService.initialize();
-    print('✅ تم تهيئة خدمة الإشعارات');
+    debugPrint('✅ تم تهيئة خدمة الإشعارات');
   } catch (e) {
-    print('❌ خطأ في تهيئة خدمة الإشعارات: $e');
+    debugPrint('❌ خطأ في تهيئة خدمة الإشعارات: $e');
   }
 
   // التحقق من حالة الـ onboarding
@@ -38,7 +40,7 @@ Future<void> main() async {
     final notificationPermission = prefs.getBool('notification_permission') ?? false;
     if (notificationPermission) {
       await NotificationService.scheduleDailyReminders();
-      print('✅ تم جدولة التذكيرات اليومية');
+      debugPrint('✅ تم جدولة التذكيرات اليومية');
     }
   }
 

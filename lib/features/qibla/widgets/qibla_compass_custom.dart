@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_qiblah/flutter_qiblah.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,9 +19,7 @@ class QiblaCompassCustom extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Center(
-            child: CircularProgressIndicator(
-              color: AppColors.primaryColor,
-            ),
+            child: CircularProgressIndicator(color: AppColors.primaryColor),
           );
         }
 
@@ -44,7 +42,7 @@ class QiblaCompassCustom extends StatelessWidget {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppColors.primaryColor.withOpacity(0.05),
+                AppColors.primaryColor.withValues(alpha: 0.05),
                 AppColors.background,
               ],
             ),
@@ -54,7 +52,7 @@ class QiblaCompassCustom extends StatelessWidget {
               SizedBox(height: 20.h),
 
               // معلومات الموقع
-              BuildLocationInfo(),
+              const BuildLocationInfo(),
 
               SizedBox(height: 16.h),
 
@@ -75,7 +73,6 @@ class QiblaCompassCustom extends StatelessWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        // البوصلة الدوارة
                         CustomPaint(
                           size: Size(300.w, 300.w),
                           painter: CompassPainter(
@@ -83,7 +80,6 @@ class QiblaCompassCustom extends StatelessWidget {
                           ),
                         ),
 
-                        // أيقونة الكعبة في المنتصف
                         Transform.rotate(
                           angle: (qiblahDirection.qiblah * (pi / 180) * -1),
                           child: Container(
@@ -98,37 +94,48 @@ class QiblaCompassCustom extends StatelessWidget {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primaryColor.withOpacity(0.5),
+                                  color: AppColors.primaryColor.withValues(
+                                    alpha: 0.5,
+                                  ),
                                   blurRadius: 20,
                                   spreadRadius: 5,
                                 ),
                               ],
                             ),
-                            child: Image.asset('assets/icons/kaaba.png',width: 50.w,),
+                            child: Image.asset(
+                              'assets/icons/kaaba.png',
+                              width: 50.w,
+                            ),
                           ),
                         ),
 
-                        // السهم المؤشر للقبلة
-                        Positioned(
-                          top: 20.h,
-                          child: Transform.rotate(
-                            angle: (qiblahDirection.qiblah * (pi / 180) * -1),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.lightGreen.withOpacity(0.4),
-                                    blurRadius: 10,
-                                    spreadRadius: 2,
-                                  ),
-                                ],
-                              ),
-                              child: Icon(
-                                Icons.navigation_rounded,
-                                size: 40.sp,
-                                color: AppColors.lightGreen,
+                        Transform.rotate(
+                          angle: (qiblahDirection.qiblah * (pi / 180) * -1),
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                top: 10.w,
+                              ), 
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.lightGreen.withValues(
+                                        alpha: 0.4,
+                                      ),
+                                      blurRadius: 10,
+                                      spreadRadius: 2,
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(
+                                  Icons.navigation_rounded,
+                                  size: 40.sp,
+                                  color: AppColors.lightGreen,
+                                ),
                               ),
                             ),
                           ),
@@ -139,7 +146,6 @@ class QiblaCompassCustom extends StatelessWidget {
                 ),
               ),
 
-              // معلومات إضافية
               BuildAdditionalInfo(qiblahDirection: qiblahDirection),
 
               SizedBox(height: 20.h),

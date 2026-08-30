@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:muslim/features/azkar/widgets/azkar_pattern_painter.dart';
 import '../../../core/constants/app_colors.dart';
@@ -91,7 +91,7 @@ class _AzkarSliverAppBarState extends State<AzkarSliverAppBar>
       icon: Container(
         padding: EdgeInsets.all(8.w),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.15),
+          color: Colors.white.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(12.r),
         ),
         child: Icon(
@@ -189,16 +189,16 @@ class _AzkarSliverAppBarState extends State<AzkarSliverAppBar>
     return Container(
       padding: EdgeInsets.all(18.w),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.12),
+        color: Colors.white.withValues(alpha: 0.12),
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.15),
+            color: Colors.black.withValues(alpha: 0.15),
             blurRadius: 25,
             spreadRadius: 5,
           ),
           BoxShadow(
-            color: Colors.white.withOpacity(0.1),
+            color: Colors.white.withValues(alpha: 0.1),
             blurRadius: 15,
             spreadRadius: -5,
           ),
@@ -226,15 +226,15 @@ class _AzkarSliverAppBarState extends State<AzkarSliverAppBar>
               vertical: 16.h,
             ),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.12),
+              color: Colors.white.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20.r),
               border: Border.all(
-                color: Colors.white.withOpacity(0.25),
+                color: Colors.white.withValues(alpha: 0.25),
                 width: 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -245,7 +245,7 @@ class _AzkarSliverAppBarState extends State<AzkarSliverAppBar>
                 // أيقونة علامة الاقتباس
                 Icon(
                   Icons.format_quote_rounded,
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withValues(alpha: 0.7),
                   size: 24.sp,
                 ),
                 SizedBox(height: 10.h),
@@ -267,7 +267,7 @@ class _AzkarSliverAppBarState extends State<AzkarSliverAppBar>
                     gradient: LinearGradient(
                       colors: [
                         Colors.transparent,
-                        Colors.white.withOpacity(0.5),
+                        Colors.white.withValues(alpha: 0.5),
                         Colors.transparent,
                       ],
                     ),

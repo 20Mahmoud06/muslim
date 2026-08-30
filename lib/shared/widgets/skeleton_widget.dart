@@ -42,7 +42,7 @@ class _SkeletonWidgetState extends State<SkeletonWidget>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _animation,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         width: widget.width,
         height: widget.height.h,
         decoration: BoxDecoration(

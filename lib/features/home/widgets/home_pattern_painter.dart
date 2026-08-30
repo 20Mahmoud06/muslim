@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 class HomePatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final squarePaint = Paint()
-      ..color = Colors.white.withOpacity(0.05)
+      ..color = Colors.white.withValues(alpha: 0.05)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
 
@@ -18,7 +18,7 @@ class HomePatternPainter extends CustomPainter {
 
     // الطبقة الثانية: معينات صغيرة
     final diamondPaint = Paint()
-      ..color = Colors.white.withOpacity(0.04)
+      ..color = Colors.white.withValues(alpha: 0.04)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 0.8;
 
@@ -32,7 +32,7 @@ class HomePatternPainter extends CustomPainter {
 
     // الطبقة الثالثة: نقاط زينة صغيرة جداً
     final dotPaint = Paint()
-      ..color = Colors.white.withOpacity(0.06)
+      ..color = Colors.white.withValues(alpha: 0.06)
       ..style = PaintingStyle.fill;
 
     const dotSpacing = 25.0;

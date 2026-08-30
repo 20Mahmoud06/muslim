@@ -145,8 +145,10 @@ class PrayerTimesService {
       Position? position;
       try {
         position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.medium,
-          timeLimit: const Duration(seconds: 6),
+          locationSettings: LocationSettings(
+            accuracy: LocationAccuracy.medium,
+            timeLimit: const Duration(seconds: 6),
+          ),
         );
       } catch (e) {
         debugPrint('⚠️ فشل الحصول على الموقع عبر خدمات جوجل، جاري المحاولة عبر مدير الموقع الأصلي: $e');

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AzkarProgressBar extends StatelessWidget {
@@ -17,7 +17,7 @@ class AzkarProgressBar extends StatelessWidget {
       width: double.infinity,
       height: 6.h,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
+        color: Colors.white.withValues(alpha: 0.2),
       ),
       child: FractionallySizedBox(
         alignment: Alignment.centerRight,
@@ -26,7 +26,7 @@ class AzkarProgressBar extends StatelessWidget {
           duration: Duration(milliseconds: 300),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Colors.white, Colors.white.withOpacity(0.8)],
+              colors: [Colors.white, Colors.white.withValues(alpha: 0.8)],
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),

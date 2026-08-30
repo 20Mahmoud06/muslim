@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 
@@ -19,7 +19,7 @@ class CompassPainter extends CustomPainter {
       ..strokeWidth = 2;
 
     final shadowPaint = Paint()
-      ..color = AppColors.primaryColor.withOpacity(0.1)
+      ..color = AppColors.primaryColor.withValues(alpha: 0.1)
       ..style = PaintingStyle.fill
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 15);
 
@@ -31,7 +31,7 @@ class CompassPainter extends CustomPainter {
 
     // رسم الدائرة الخارجية بحدود
     final borderPaint = Paint()
-      ..color = AppColors.primaryColor.withOpacity(0.3)
+      ..color = AppColors.primaryColor.withValues(alpha: 0.3)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     canvas.drawCircle(center, radius, borderPaint);
@@ -40,8 +40,8 @@ class CompassPainter extends CustomPainter {
     final innerCirclePaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          AppColors.primaryColor.withOpacity(0.05),
-          AppColors.lightGreen.withOpacity(0.05),
+          AppColors.primaryColor.withValues(alpha: 0.05),
+          AppColors.lightGreen.withValues(alpha: 0.05),
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius - 40))
       ..style = PaintingStyle.fill;
@@ -67,12 +67,12 @@ class CompassPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final secondaryLinePaint = Paint()
-      ..color = AppColors.primaryColor.withOpacity(0.5)
+      ..color = AppColors.primaryColor.withValues(alpha: 0.5)
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
 
     final smallLinePaint = Paint()
-      ..color = AppColors.grey.withOpacity(0.3)
+      ..color = AppColors.grey.withValues(alpha: 0.3)
       ..strokeWidth = 1
       ..strokeCap = StrokeCap.round;
 

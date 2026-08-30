@@ -24,6 +24,7 @@ class CityPickerSheet extends StatefulWidget {
       }
     } catch (_) {}
 
+    if (!context.mounted) return null;
     return showModalBottomSheet<CityData>(
       context: context,
       isScrollControlled: true,

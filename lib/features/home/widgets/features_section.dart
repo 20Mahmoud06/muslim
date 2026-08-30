@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:muslim/core/routes/route_names.dart';
@@ -16,20 +16,20 @@ class FeaturesSection extends StatelessWidget {
         boxShadow: [
           // Shadow من الأعلى (محسّن)
           BoxShadow(
-            color: Colors.black.withOpacity(0.12),
+            color: Colors.black.withValues(alpha: 0.12),
             blurRadius: 15.r,
             offset: Offset(0, -4.h),
             spreadRadius: 1.r,
           ),
           // Shadow من الأسفل
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 12.r,
             offset: Offset(0, 9.h),
           ),
           // Shadow إضافي لعمق أكبر
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 20.r,
             offset: Offset(0, 5.h),
             spreadRadius: 2.r,

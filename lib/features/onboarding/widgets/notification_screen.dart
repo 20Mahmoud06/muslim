@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 import 'package:muslim/features/onboarding/widgets/custom_onboarding.dart';
@@ -63,7 +63,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         }
       }
     } catch (e) {
-      print('خطأ في طلب إذن الإشعارات: $e');
+      debugPrint('خطأ في طلب إذن الإشعارات: $e');
       _showPermissionSnackBar('يمكنك تفعيل الإشعارات لاحقاً من الإعدادات');
       await Future.delayed(const Duration(seconds: 1));
       if (mounted) {

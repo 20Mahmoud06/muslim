@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:quran_library/quran_library.dart';
 import '../../../core/constants/app_colors.dart';
@@ -28,7 +28,7 @@ class QuranScreen extends StatelessWidget {
           ),
           indicatorColor: secondary,
           labelColor: Colors.white,
-          unselectedLabelColor: textColor.withOpacity(0.65),
+          unselectedLabelColor: textColor.withValues(alpha: 0.65),
           indicatorSize: TabBarIndicatorSize.tab,
           labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 15.sp),
           unselectedLabelStyle: TextStyle(fontSize: 14.sp),
@@ -38,7 +38,7 @@ class QuranScreen extends StatelessWidget {
           bodyMedium: TextStyle(color: textColor, fontSize: 16.sp),
           titleMedium: TextStyle(color: secondary, fontWeight: FontWeight.bold, fontSize: 18.sp),
         ),
-        dividerColor: secondary.withOpacity(0.15),
+        dividerColor: secondary.withValues(alpha: 0.15),
         scaffoldBackgroundColor: Colors.white,
       ),
       child: QuranLibraryScreen(
@@ -51,7 +51,7 @@ class QuranScreen extends StatelessWidget {
         appLanguageCode: 'ar',
         backgroundColor: Colors.white,
         textColor: textColor,
-        ayahSelectedBackgroundColor: lightGreen.withOpacity(0.4),
+        ayahSelectedBackgroundColor: lightGreen.withValues(alpha: 0.4),
         ayahIconColor: secondary,
 
         bannerStyle: BannerStyle.defaults(isDark: false).copyWith(
@@ -60,7 +60,7 @@ class QuranScreen extends StatelessWidget {
         ),
 
         basmalaStyle: BasmalaStyle(
-          basmalaColor: secondary.withOpacity(0.95),
+          basmalaColor: secondary.withValues(alpha: 0.95),
           basmalaFontSize: 25.sp,
           verticalPadding: 16.h,
         ),
@@ -71,10 +71,10 @@ class QuranScreen extends StatelessWidget {
           secondTabText: 'عن السورة',
           bottomSheetWidth: 0.94.sw,
           bottomSheetHeight: 0.9.sh,
-          primaryColor: lightGreen.withOpacity(0.3),
+          primaryColor: lightGreen.withValues(alpha: 0.3),
           indicatorColor: secondary,
           surahNameColor: secondary,
-          surahNumberColor: secondary.withOpacity(0.7),
+          surahNumberColor: secondary.withValues(alpha: 0.7),
           titleColor: secondary,
           textColor: textColor,
           backgroundColor: Colors.white,
@@ -88,13 +88,13 @@ class QuranScreen extends StatelessWidget {
           seekBarThumbColor: secondary,
           seekBarActiveTrackColor: secondary,
           seekBarInactiveTrackColor: Colors.grey.shade300,
-          seekBarTimeContainerColor: secondary.withOpacity(0.2),
+          seekBarTimeContainerColor: secondary.withValues(alpha: 0.2),
           tabIndicatorColor: secondary,
           tabLabelColor: secondary,
-          tabUnselectedLabelColor: textColor.withOpacity(0.75),
+          tabUnselectedLabelColor: textColor.withValues(alpha: 0.75),
           dialogSelectedReaderColor: secondary,
           dialogHeaderBackgroundGradient: LinearGradient(
-            colors: [secondary.withOpacity(0.25), secondary.withOpacity(0.1)],
+            colors: [secondary.withValues(alpha: 0.25), secondary.withValues(alpha: 0.1)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -107,19 +107,19 @@ class QuranScreen extends StatelessWidget {
           secondaryIconColor: secondary,
           iconColor: secondary,
           backIconColor: secondary,
-          selectedItemColor: lightGreen.withOpacity(0.3),
+          selectedItemColor: lightGreen.withValues(alpha: 0.3),
           surahNameColor: secondary,
           textColor: textColor,
-          secondaryTextColor: secondary.withOpacity(0.9),
+          secondaryTextColor: secondary.withValues(alpha: 0.9),
           audioSliderBackgroundColor: Colors.white,
           seekBarActiveTrackColor: secondary,
           seekBarThumbColor: secondary,
           seekBarInactiveTrackColor: Colors.grey.shade300,
-          timeContainerColor: secondary.withOpacity(0.18),
+          timeContainerColor: secondary.withValues(alpha: 0.18),
           downloadProgressColor: secondary,
 
           dialogHeaderBackgroundGradient: LinearGradient(
-            colors: [secondary.withOpacity(0.25), secondary.withOpacity(0.09)],
+            colors: [secondary.withValues(alpha: 0.25), secondary.withValues(alpha: 0.09)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -144,7 +144,7 @@ class QuranScreen extends StatelessWidget {
         indexTabStyle: IndexTabStyle.defaults(isDark: false, context: context).copyWith(
           accentColor: secondary,
           labelColor: Colors.white,
-          unselectedLabelColor: textColor.withOpacity(0.7),
+          unselectedLabelColor: textColor.withValues(alpha: 0.7),
           tabBarBgAlpha: 0.12,
           surahRowAltBgAlpha: 0.09,
         ),
@@ -167,16 +167,16 @@ class QuranScreen extends StatelessWidget {
           tafsirIconColor: secondary,
           playIconColor: secondary,
           playAllIconColor: secondary,
-          borderColor: secondary.withOpacity(0.25),
+          borderColor: secondary.withValues(alpha: 0.25),
         ),
 
         tafsirStyle: TafsirStyle.defaults(isDark: false, context: context).copyWith(
           tafsirNameWidget: Icon(Icons.book, color: secondary, size: 30.sp),
           currentTafsirColor: secondary,
-          selectedTafsirColor: secondary.withOpacity(0.18),
+          selectedTafsirColor: secondary.withValues(alpha: 0.18),
           selectedTafsirBorderColor: secondary,
           dialogHeaderBackgroundGradient: LinearGradient(
-            colors: [secondary.withOpacity(0.25), secondary.withOpacity(0.09)],
+            colors: [secondary.withValues(alpha: 0.25), secondary.withValues(alpha: 0.09)],
           ),
 
           fontSizeThumbColor: secondary,

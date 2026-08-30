@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
@@ -108,7 +108,7 @@ class _AllahNamesScreenState extends State<AllahNamesScreen>
                         icon: Container(
                           padding: EdgeInsets.all(8.w),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.15),
+                            color: Colors.white.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(12.r),
                           ),
                           child: Icon(
@@ -178,16 +178,16 @@ class _AllahNamesScreenState extends State<AllahNamesScreen>
                                           Container(
                                             padding: EdgeInsets.all(18.w),
                                             decoration: BoxDecoration(
-                                              color: Colors.white.withOpacity(0.12),
+                                              color: Colors.white.withValues(alpha: 0.12),
                                               shape: BoxShape.circle,
                                               boxShadow: [
                                                 BoxShadow(
-                                                  color: Colors.black.withOpacity(0.15),
+                                                  color: Colors.black.withValues(alpha: 0.15),
                                                   blurRadius: 25,
                                                   spreadRadius: 5,
                                                 ),
                                                 BoxShadow(
-                                                  color: Colors.white.withOpacity(0.1),
+                                                  color: Colors.white.withValues(alpha: 0.1),
                                                   blurRadius: 15,
                                                   spreadRadius: -5,
                                                 ),
@@ -214,15 +214,15 @@ class _AllahNamesScreenState extends State<AllahNamesScreen>
                                                     vertical: 8.h,
                                                   ),
                                                   decoration: BoxDecoration(
-                                                    color: Colors.white.withOpacity(0.12),
+                                                    color: Colors.white.withValues(alpha: 0.12),
                                                     borderRadius: BorderRadius.circular(20.r),
                                                     border: Border.all(
-                                                      color: Colors.white.withOpacity(0.25),
+                                                      color: Colors.white.withValues(alpha: 0.25),
                                                       width: 1.5,
                                                     ),
                                                     boxShadow: [
                                                       BoxShadow(
-                                                        color: Colors.black.withOpacity(0.1),
+                                                        color: Colors.black.withValues(alpha: 0.1),
                                                         blurRadius: 20,
                                                         offset: const Offset(0, 10),
                                                       ),
@@ -233,7 +233,7 @@ class _AllahNamesScreenState extends State<AllahNamesScreen>
                                                       // أيقونة علامة الاقتباس
                                                       Icon(
                                                         Icons.format_quote_rounded,
-                                                        color: Colors.white.withOpacity(0.7),
+                                                        color: Colors.white.withValues(alpha: 0.7),
                                                         size: 24.sp,
                                                       ),
                                                       SizedBox(height: 5.h),
@@ -255,7 +255,7 @@ class _AllahNamesScreenState extends State<AllahNamesScreen>
                                                           gradient: LinearGradient(
                                                             colors: [
                                                               Colors.transparent,
-                                                              Colors.white.withOpacity(0.5),
+                                                              Colors.white.withValues(alpha: 0.5),
                                                               Colors.transparent,
                                                             ],
                                                           ),
@@ -291,20 +291,20 @@ class _AllahNamesScreenState extends State<AllahNamesScreen>
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              AppColors.secondaryColor.withOpacity(0.15),
-                              AppColors.primaryColor.withOpacity(0.1),
+                              AppColors.secondaryColor.withValues(alpha: 0.15),
+                              AppColors.primaryColor.withValues(alpha: 0.1),
                             ],
                             begin: Alignment.topRight,
                             end: Alignment.bottomLeft,
                           ),
                           borderRadius: BorderRadius.circular(18.r),
                           border: Border.all(
-                            color: AppColors.primaryColor.withOpacity(0.25),
+                            color: AppColors.primaryColor.withValues(alpha: 0.25),
                             width: 1.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primaryColor.withOpacity(0.08),
+                              color: AppColors.primaryColor.withValues(alpha: 0.08),
                               blurRadius: 15,
                               offset: const Offset(0, 5),
                             ),
@@ -316,7 +316,7 @@ class _AllahNamesScreenState extends State<AllahNamesScreen>
                             Container(
                               padding: EdgeInsets.all(8.w),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryColor.withOpacity(0.15),
+                                color: AppColors.primaryColor.withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(10.r),
                               ),
                               child: Icon(
@@ -348,7 +348,7 @@ class _AllahNamesScreenState extends State<AllahNamesScreen>
                                 borderRadius: BorderRadius.circular(12.r),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: AppColors.primaryColor.withOpacity(0.3),
+                                    color: AppColors.primaryColor.withValues(alpha: 0.3),
                                     blurRadius: 8,
                                     offset: const Offset(0, 3),
                                   ),

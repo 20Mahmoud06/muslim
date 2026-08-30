@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// رسام الزخرفة الإسلامية لصفحة الأذكار
@@ -7,7 +7,7 @@ class AzkarPatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.08)
+      ..color = Colors.white.withValues(alpha: 0.08)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
 
@@ -22,7 +22,7 @@ class AzkarPatternPainter extends CustomPainter {
 
     // رسم نجوم صغيرة في المنتصف
     final smallPaint = Paint()
-      ..color = Colors.white.withOpacity(0.05)
+      ..color = Colors.white.withValues(alpha: 0.05)
       ..style = PaintingStyle.fill;
 
     for (double i = spacing / 2; i < size.width; i += spacing) {

@@ -1,4 +1,4 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -30,7 +30,7 @@ Widget _buildStaticDirection(BuildContext context, String cityName, double qibla
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          AppColors.primaryColor.withOpacity(0.05),
+          AppColors.primaryColor.withValues(alpha: 0.05),
           AppColors.background,
         ],
       ),
@@ -56,7 +56,7 @@ Widget _buildStaticDirection(BuildContext context, String cityName, double qibla
                 color: Colors.white,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 20,
                     spreadRadius: 5,
                   ),
@@ -241,7 +241,7 @@ class _QiblaScreenView extends StatelessWidget {
           icon: Container(
             padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Icon(
@@ -300,6 +300,8 @@ class _QiblaScreenView extends StatelessWidget {
               buttonText: 'طلب الإذن',
               onPressed: () async {
                 await context.read<QiblaCubit>().requestPermission();
+
+                if (!context.mounted) return;
 
                 // فحص إذا الحالة تغيرت لـ deniedForever
                 final currentState = context.read<QiblaCubit>().state;

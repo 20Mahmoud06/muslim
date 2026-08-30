@@ -285,7 +285,7 @@ class DownloadFontsDialogStyle {
       iconSize: 24.0,
       iconWidget: SvgPicture.asset(AssetsPath.assets.options,
           height: 24.0,
-          colorFilter: ColorFilter.mode(
+          colorFilter: const ColorFilter.mode(
               primary, BlendMode.srcIn)),
       notes: 'لجعل مظهر المصحف مشابه لمصحف المدينة يمكنك تحميل خطوط المصحف',
       notesColor: AppColors.getTextColor(isDarkMode),

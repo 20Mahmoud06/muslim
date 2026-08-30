@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
@@ -25,7 +25,7 @@ class HijriCalendarScreen extends StatelessWidget {
             icon: Container(
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: Icon(
@@ -53,7 +53,7 @@ class HijriCalendarScreen extends StatelessWidget {
                       Container(
                         padding: EdgeInsets.all(8.w),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.2),
+                          color: Colors.white.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Icon(
@@ -233,10 +233,10 @@ class HijriCalendarScreen extends StatelessWidget {
                         margin: EdgeInsets.only(top: 16.h),
                         padding: EdgeInsets.all(16.w),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryColor.withOpacity(0.05),
+                          color: AppColors.primaryColor.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(16.r),
                           border: Border.all(
-                            color: AppColors.primaryColor.withOpacity(0.2),
+                            color: AppColors.primaryColor.withValues(alpha: 0.2),
                             width: 1,
                           ),
                         ),
@@ -299,8 +299,8 @@ class HijriCalendarScreen extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppColors.primaryColor.withOpacity(0.08),
-            AppColors.lightGreen.withOpacity(0.08),
+            AppColors.primaryColor.withValues(alpha: 0.08),
+            AppColors.lightGreen.withValues(alpha: 0.08),
           ],
         ),
         borderRadius: BorderRadius.circular(12.r),

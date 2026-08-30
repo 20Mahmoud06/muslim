@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hijri_date/hijri.dart';
 import '../../../core/constants/app_colors.dart';
@@ -26,12 +26,12 @@ class HijriMonthHeader extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
-          color: AppColors.primaryColor.withOpacity(0.15),
+          color: AppColors.primaryColor.withValues(alpha: 0.15),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryColor.withOpacity(0.08),
+            color: AppColors.primaryColor.withValues(alpha: 0.08),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -86,13 +86,13 @@ class HijriMonthHeader extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    AppColors.primaryColor.withOpacity(0.1),
-                    AppColors.lightGreen.withOpacity(0.1),
+                    AppColors.primaryColor.withValues(alpha: 0.1),
+                    AppColors.lightGreen.withValues(alpha: 0.1),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(20.r),
                 border: Border.all(
-                  color: AppColors.primaryColor.withOpacity(0.25),
+                  color: AppColors.primaryColor.withValues(alpha: 0.25),
                   width: 1.5,
                 ),
               ),
@@ -131,13 +131,13 @@ class HijriMonthHeader extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              AppColors.primaryColor.withOpacity(0.1),
-              AppColors.lightGreen.withOpacity(0.1),
+              AppColors.primaryColor.withValues(alpha: 0.1),
+              AppColors.lightGreen.withValues(alpha: 0.1),
             ],
           ),
           borderRadius: BorderRadius.circular(12.r),
           border: Border.all(
-            color: AppColors.primaryColor.withOpacity(0.2),
+            color: AppColors.primaryColor.withValues(alpha: 0.2),
             width: 1,
           ),
         ),

@@ -58,7 +58,7 @@ class DefaultFontsBuild extends StatelessWidget {
             (pageIndex == 0 || pageIndex == 1 ? 22.55 : 18.0);
         final double baseAyahNumberFontSize =
             (pageIndex == 0 || pageIndex == 1 ? 22.55 : 16.0);
-        final double bookmarkIconHeight = 22.55;
+        const double bookmarkIconHeight = 22.55;
 
         return FittedBox(
           fit: boxFit,

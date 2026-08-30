@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_qiblah/flutter_qiblah.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
@@ -25,19 +25,19 @@ class BuildDirectionInfo extends StatelessWidget {
         gradient: LinearGradient(
           colors: isAligned
               ? [
-            AppColors.lightGreen.withOpacity(0.2),
-            AppColors.primaryColor.withOpacity(0.2),
+            AppColors.lightGreen.withValues(alpha: 0.2),
+            AppColors.primaryColor.withValues(alpha: 0.2),
           ]
               : [
-            AppColors.primaryColor.withOpacity(0.1),
-            AppColors.secondaryColor.withOpacity(0.1),
+            AppColors.primaryColor.withValues(alpha: 0.1),
+            AppColors.secondaryColor.withValues(alpha: 0.1),
           ],
         ),
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: isAligned
-              ? AppColors.lightGreen.withOpacity(0.4)
-              : AppColors.primaryColor.withOpacity(0.3),
+              ? AppColors.lightGreen.withValues(alpha: 0.4)
+              : AppColors.primaryColor.withValues(alpha: 0.3),
           width: 1.5,
         ),
       ),
@@ -72,7 +72,7 @@ class BuildDirectionInfo extends StatelessWidget {
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
               decoration: BoxDecoration(
-                color: AppColors.primaryColor.withOpacity(0.1),
+                color: AppColors.primaryColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12.r),
               ),
               child: CustomText(

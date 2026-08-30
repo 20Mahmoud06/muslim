@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'dart:math' as math;
 
 class HadithPatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.04)
+      ..color = Colors.white.withValues(alpha: 0.04)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
@@ -27,7 +27,7 @@ class HadithPatternPainter extends CustomPainter {
           Offset(x, y),
           cellSize / 3.8,
           Paint()
-            ..color = Colors.white.withOpacity(0.02)
+            ..color = Colors.white.withValues(alpha: 0.02)
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5,
         );
@@ -36,7 +36,7 @@ class HadithPatternPainter extends CustomPainter {
 
     // إضافة زخارف دائرية متداخلة في الزاوية
     final accentPaint = Paint()
-      ..color = Colors.white.withOpacity(0.015)
+      ..color = Colors.white.withValues(alpha: 0.015)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
@@ -51,7 +51,7 @@ class HadithPatternPainter extends CustomPainter {
 
     // رسم أقواس زخرفية في الزاوية الأخرى
     final arcPaint = Paint()
-      ..color = Colors.white.withOpacity(0.025)
+      ..color = Colors.white.withValues(alpha: 0.025)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
 
@@ -72,7 +72,7 @@ class HadithPatternPainter extends CustomPainter {
 
     // إضافة نقاط زخرفية صغيرة
     final dotPaint = Paint()
-      ..color = Colors.white.withOpacity(0.03)
+      ..color = Colors.white.withValues(alpha: 0.03)
       ..style = PaintingStyle.fill;
 
     for (int i = 0; i < 30; i++) {
@@ -112,7 +112,7 @@ class HadithPatternPainter extends CustomPainter {
       center,
       radius * 0.15,
       Paint()
-        ..color = Colors.white.withOpacity(0.04)
+        ..color = Colors.white.withValues(alpha: 0.04)
         ..style = PaintingStyle.fill,
     );
   }

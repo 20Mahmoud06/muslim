@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -84,7 +84,7 @@ ${_dailyHadith!.arabic}
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 10.r,
             offset: Offset(0, 7.h),
           ),
@@ -119,7 +119,7 @@ ${_dailyHadith!.arabic}
           Container(
             height: 1.h,
             margin: EdgeInsets.symmetric(horizontal: 16.w),
-            color: AppColors.primaryColor.withOpacity(0.1),
+            color: AppColors.primaryColor.withValues(alpha: 0.1),
           ),
 
           // Hadith content or loading
@@ -142,7 +142,7 @@ ${_dailyHadith!.arabic}
               text: 'لم يتم العثور على حديث',
               fontSize: 15.sp,
               fontWeight: FontWeight.w500,
-              textColor: AppColors.secondaryColor.withOpacity(0.6),
+              textColor: AppColors.secondaryColor.withValues(alpha: 0.6),
               textAlign: TextAlign.center,
             ),
           )
@@ -191,7 +191,7 @@ ${_dailyHadith!.arabic}
                   child: ElevatedButton(
                     onPressed: () => Get.toNamed(RouteNames.hadith),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryColor.withOpacity(0.1),
+                      backgroundColor: AppColors.primaryColor.withValues(alpha: 0.1),
                       foregroundColor: AppColors.primaryColor,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -221,7 +221,7 @@ ${_dailyHadith!.arabic}
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       padding: EdgeInsets.symmetric(vertical: 12.h),
-                      disabledBackgroundColor: AppColors.primaryColor.withOpacity(0.5),
+                      disabledBackgroundColor: AppColors.primaryColor.withValues(alpha: 0.5),
                     ),
                     child: CustomText(
                       text: 'نسخ',

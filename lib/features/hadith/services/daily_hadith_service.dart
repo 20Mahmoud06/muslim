@@ -1,5 +1,6 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../model/hadith_model.dart';
@@ -43,7 +44,7 @@ class DailyHadithService {
 
       return hadiths[hadithIndex];
     } catch (e) {
-      print('Error loading daily hadith: $e');
+      debugPrint('Error loading daily hadith: $e');
       return null;
     }
   }

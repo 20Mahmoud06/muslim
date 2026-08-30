@@ -73,7 +73,7 @@ extension FontSizeExtension on Widget {
             button: true,
             enabled: true,
             label: 'Change Font Size',
-            child: Icon(
+            child: const Icon(
               Icons.text_format_outlined,
               size: 34,
               color: green,

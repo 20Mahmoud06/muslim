@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
@@ -46,6 +46,7 @@ class _PrayerTimesDetailView extends StatelessWidget {
       longitude: city.longitude,
       city: city.nameAr,
     );
+    if (!context.mounted) return;
     context.read<PrayerTimesCubit>().loadPrayerTimes();
   }
 
@@ -135,7 +136,7 @@ class _PrayerTimesDetailView extends StatelessWidget {
           borderRadius: BorderRadius.circular(20.r),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),
@@ -155,7 +156,7 @@ class _PrayerTimesDetailView extends StatelessWidget {
                 context.read<PrayerTimesCubit>().togglePrayerNotification('fajr', enabled);
               },
             ),
-            Divider(height: 1, color: AppColors.lightGrey.withOpacity(0.3)),
+            Divider(height: 1, color: AppColors.lightGrey.withValues(alpha: 0.3)),
             PrayerRowItem(
               prayerKey: 'dhuhr',
               prayerName: 'الظهر',
@@ -168,7 +169,7 @@ class _PrayerTimesDetailView extends StatelessWidget {
                 context.read<PrayerTimesCubit>().togglePrayerNotification('dhuhr', enabled);
               },
             ),
-            Divider(height: 1, color: AppColors.lightGrey.withOpacity(0.3)),
+            Divider(height: 1, color: AppColors.lightGrey.withValues(alpha: 0.3)),
             PrayerRowItem(
               prayerKey: 'asr',
               prayerName: 'العصر',
@@ -181,7 +182,7 @@ class _PrayerTimesDetailView extends StatelessWidget {
                 context.read<PrayerTimesCubit>().togglePrayerNotification('asr', enabled);
               },
             ),
-            Divider(height: 1, color: AppColors.lightGrey.withOpacity(0.3)),
+            Divider(height: 1, color: AppColors.lightGrey.withValues(alpha: 0.3)),
             PrayerRowItem(
               prayerKey: 'maghrib',
               prayerName: 'المغرب',
@@ -194,7 +195,7 @@ class _PrayerTimesDetailView extends StatelessWidget {
                 context.read<PrayerTimesCubit>().togglePrayerNotification('maghrib', enabled);
               },
             ),
-            Divider(height: 1, color: AppColors.lightGrey.withOpacity(0.3)),
+            Divider(height: 1, color: AppColors.lightGrey.withValues(alpha: 0.3)),
             PrayerRowItem(
               prayerKey: 'isha',
               prayerName: 'العشاء',

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/custom_text.dart';
@@ -24,15 +24,15 @@ class UpcomingEventCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         border: Border.all(
           color: event.isImportant
-              ? AppColors.primaryColor.withOpacity(0.3)
-              : AppColors.lightGreen.withOpacity(0.3),
+              ? AppColors.primaryColor.withValues(alpha: 0.3)
+              : AppColors.lightGreen.withValues(alpha: 0.3),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
             color: event.isImportant
-                ? AppColors.primaryColor.withOpacity(0.08)
-                : AppColors.lightGreen.withOpacity(0.08),
+                ? AppColors.primaryColor.withValues(alpha: 0.08)
+                : AppColors.lightGreen.withValues(alpha: 0.08),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -50,7 +50,7 @@ class UpcomingEventCard extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: event.isImportant
                     ? [AppColors.primaryColor, AppColors.secondaryColor]
-                    : [AppColors.lightGreen, AppColors.secondaryColor.withOpacity(0.7)],
+                    : [AppColors.lightGreen, AppColors.secondaryColor.withValues(alpha: 0.7)],
               ),
               shape: BoxShape.circle,
               boxShadow: [
@@ -58,7 +58,7 @@ class UpcomingEventCard extends StatelessWidget {
                   color: (event.isImportant
                       ? AppColors.primaryColor
                       : AppColors.lightGreen)
-                      .withOpacity(0.3),
+                      .withValues(alpha: 0.3),
                   blurRadius: 12,
                   spreadRadius: 2,
                   offset: const Offset(0, 4),
@@ -78,7 +78,7 @@ class UpcomingEventCard extends StatelessWidget {
                   CustomText(
                     text: 'يوم',
                     fontSize: 11.sp,
-                    textColor: Colors.white.withOpacity(0.9),
+                    textColor: Colors.white.withValues(alpha: 0.9),
                   ),
               ],
             ),
@@ -114,7 +114,7 @@ class UpcomingEventCard extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primaryColor.withOpacity(0.3),
+                              color: AppColors.primaryColor.withValues(alpha: 0.3),
                               blurRadius: 6,
                               spreadRadius: 1,
                             ),
@@ -144,8 +144,8 @@ class UpcomingEventCard extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                   decoration: BoxDecoration(
                     color: event.isImportant
-                        ? AppColors.primaryColor.withOpacity(0.1)
-                        : AppColors.lightGreen.withOpacity(0.1),
+                        ? AppColors.primaryColor.withValues(alpha: 0.1)
+                        : AppColors.lightGreen.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Row(

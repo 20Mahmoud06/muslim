@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -80,7 +80,7 @@ class _AzkarSectionState extends State<AzkarSection> {
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 12.r,
             offset: Offset(0, 9.h),
           ),
@@ -113,7 +113,7 @@ class _AzkarSectionState extends State<AzkarSection> {
           Container(
             height: 0.5.h,
             margin: EdgeInsets.symmetric(horizontal: 16.w),
-            color: AppColors.primaryColor.withOpacity(0.1),
+            color: AppColors.primaryColor.withValues(alpha: 0.1),
           ),
           SizedBox(height: 15.h),
           // Zikr content or loading
@@ -136,7 +136,7 @@ class _AzkarSectionState extends State<AzkarSection> {
               text: 'لم يتم العثور على ذكر',
               fontSize: 15.sp,
               fontWeight: FontWeight.w500,
-              textColor: AppColors.secondaryColor.withOpacity(0.6),
+              textColor: AppColors.secondaryColor.withValues(alpha: 0.6),
               textAlign: TextAlign.center,
             ),
           )
@@ -167,7 +167,7 @@ class _AzkarSectionState extends State<AzkarSection> {
                   child: ElevatedButton(
                     onPressed: () => Get.toNamed(RouteNames.azkar),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryColor.withOpacity(0.1),
+                      backgroundColor: AppColors.primaryColor.withValues(alpha: 0.1),
                       foregroundColor: AppColors.primaryColor,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -197,7 +197,7 @@ class _AzkarSectionState extends State<AzkarSection> {
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       padding: EdgeInsets.symmetric(vertical: 12.h),
-                      disabledBackgroundColor: AppColors.primaryColor.withOpacity(0.5),
+                      disabledBackgroundColor: AppColors.primaryColor.withValues(alpha: 0.5),
                     ),
                     child: CustomText(
                       text: 'نسخ',

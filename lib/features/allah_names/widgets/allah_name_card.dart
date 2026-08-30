@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/custom_text.dart';
@@ -68,7 +68,7 @@ class _AllahNameCardState extends State<AllahNameCard>
               colors: widget.isSelected
                   ? [AppColors.thirdColor, AppColors.secondaryColor]
                   : [
-                AppColors.secondaryColor.withOpacity(0.9),
+                AppColors.secondaryColor.withValues(alpha: 0.9),
                 AppColors.primaryColor
               ],
             ),
@@ -76,8 +76,8 @@ class _AllahNameCardState extends State<AllahNameCard>
             boxShadow: [
               BoxShadow(
                 color: widget.isSelected
-                    ? AppColors.thirdColor.withOpacity(0.4)
-                    : AppColors.primaryColor.withOpacity(0.25),
+                    ? AppColors.thirdColor.withValues(alpha: 0.4)
+                    : AppColors.primaryColor.withValues(alpha: 0.25),
                 blurRadius: widget.isSelected ? 12 : 8,
                 offset: Offset(0, widget.isSelected ? 6 : 4),
                 spreadRadius: widget.isSelected ? 1 : 0,
@@ -85,7 +85,7 @@ class _AllahNameCardState extends State<AllahNameCard>
             ],
             border: widget.isSelected
                 ? Border.all(
-              color: Colors.white.withOpacity(0.3),
+              color: Colors.white.withValues(alpha: 0.3),
               width: 1.5,
             )
                 : null,
@@ -97,17 +97,17 @@ class _AllahNameCardState extends State<AllahNameCard>
               Container(
                 padding: EdgeInsets.all(8.w),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
+                  color: Colors.white.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.3),
+                    color: Colors.white.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
                 child: CustomText(
                   text: '${widget.name.id}',
                   fontSize: 13.sp,
-                  textColor: Colors.white.withOpacity(0.85),
+                  textColor: Colors.white.withValues(alpha: 0.85),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -130,7 +130,7 @@ class _AllahNameCardState extends State<AllahNameCard>
                   width: 30.w,
                   height: 3.h,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.8),
+                    color: Colors.white.withValues(alpha: 0.8),
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                 ),

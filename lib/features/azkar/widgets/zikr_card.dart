@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/custom_text.dart';
@@ -28,7 +28,7 @@ class ZikrCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20.r),
         boxShadow: [
           BoxShadow(
-            color: gradient[0].withOpacity(0.15),
+            color: gradient[0].withValues(alpha: 0.15),
             blurRadius: 20,
             offset: Offset(0, 8),
           ),
@@ -54,7 +54,7 @@ class ZikrCard extends StatelessWidget {
                 gradient: LinearGradient(
                   colors: showFootnote
                       ? gradient
-                      : [gradient[0].withOpacity(0.1), gradient[1].withOpacity(0.1)],
+                      : [gradient[0].withValues(alpha: 0.1), gradient[1].withValues(alpha: 0.1)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -100,15 +100,15 @@ class ZikrCard extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    gradient[0].withOpacity(0.1),
-                    gradient[1].withOpacity(0.1),
+                    gradient[0].withValues(alpha: 0.1),
+                    gradient[1].withValues(alpha: 0.1),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(12.r),
                 border: Border.all(
-                  color: gradient[0].withOpacity(0.2),
+                  color: gradient[0].withValues(alpha: 0.2),
                   width: 1,
                 ),
               ),

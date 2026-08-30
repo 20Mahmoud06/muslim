@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/custom_text.dart';
@@ -62,7 +62,7 @@ class OtherAzkarButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(16.r),
       boxShadow: [
         BoxShadow(
-          color: AppColors.primaryColor.withOpacity(0.3),
+          color: AppColors.primaryColor.withValues(alpha: 0.3),
           blurRadius: 15,
           offset: const Offset(0, 8),
         ),
@@ -87,7 +87,7 @@ class OtherAzkarButton extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.2),
+        color: Colors.white.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Icon(
@@ -113,7 +113,7 @@ class OtherAzkarButton extends StatelessWidget {
         CustomText(
           text: 'المزيد من الأذكار والأدعية',
           fontSize: 13.sp,
-          textColor: Colors.white.withOpacity(0.9),
+          textColor: Colors.white.withValues(alpha: 0.9),
         ),
       ],
     );

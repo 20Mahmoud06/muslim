@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../shared/custom_text.dart';
 import '../models/azkar_model.dart';
@@ -70,7 +70,7 @@ class _ZikrCounterState extends State<ZikrCounter> with SingleTickerProviderStat
                 color: (widget.zikr.isCompleted
                     ? Color(0xFF66BB6A)
                     : widget.gradient[0])
-                    .withOpacity(0.4),
+                    .withValues(alpha: 0.4),
                 blurRadius: 20,
                 spreadRadius: 5,
               ),
@@ -96,7 +96,7 @@ class _ZikrCounterState extends State<ZikrCounter> with SingleTickerProviderStat
                 CustomText(
                   text: 'من ${widget.zikr.count}',
                   fontSize: 14.sp,
-                  textColor: Colors.white.withOpacity(0.9),
+                  textColor: Colors.white.withValues(alpha: 0.9),
                 ),
               ],
             ],

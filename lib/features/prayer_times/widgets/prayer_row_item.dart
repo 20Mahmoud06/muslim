@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
@@ -37,8 +37,8 @@ class PrayerRowItem extends StatelessWidget {
         gradient: isCurrent
             ? LinearGradient(
           colors: [
-            AppColors.primaryColor.withOpacity(0.15),
-            AppColors.secondaryColor.withOpacity(0.1),
+            AppColors.primaryColor.withValues(alpha: 0.15),
+            AppColors.secondaryColor.withValues(alpha: 0.1),
           ],
         )
             : null,
@@ -51,8 +51,8 @@ class PrayerRowItem extends StatelessWidget {
             height: 45.w,
             decoration: BoxDecoration(
               color: isCurrent
-                  ? AppColors.secondaryColor.withOpacity(0.2)
-                  : AppColors.primaryColor.withOpacity(0.1),
+                  ? AppColors.secondaryColor.withValues(alpha: 0.2)
+                  : AppColors.primaryColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12.r),
             ),
             child: Icon(
@@ -106,8 +106,8 @@ class PrayerRowItem extends StatelessWidget {
               padding: EdgeInsets.all(8.w),
               decoration: BoxDecoration(
                 color: isNotificationEnabled
-                    ? AppColors.primaryColor.withOpacity(0.15)
-                    : Colors.grey.withOpacity(0.1),
+                    ? AppColors.primaryColor.withValues(alpha: 0.15)
+                    : Colors.grey.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(10.r),
               ),
               child: Icon(

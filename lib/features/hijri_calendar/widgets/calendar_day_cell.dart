@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/custom_text.dart';
@@ -70,7 +70,7 @@ class CalendarDayCell extends StatelessWidget {
                       boxShadow: isImportantEvent
                           ? [
                         BoxShadow(
-                          color: AppColors.primaryColor.withOpacity(0.5),
+                          color: AppColors.primaryColor.withValues(alpha: 0.5),
                           blurRadius: 4,
                           spreadRadius: 1,
                         ),
@@ -94,7 +94,7 @@ class CalendarDayCell extends StatelessWidget {
       return AppColors.primaryColor;
     }
     if (isToday) {
-      return AppColors.lightGreen.withOpacity(0.15);
+      return AppColors.lightGreen.withValues(alpha: 0.15);
     }
     if (hasEvent) {
       return Colors.white;
@@ -114,8 +114,8 @@ class CalendarDayCell extends StatelessWidget {
     if (hasEvent && !isSelected && !isToday) {
       return Border.all(
         color: isImportantEvent
-            ? AppColors.primaryColor.withOpacity(0.3)
-            : AppColors.lightGreen.withOpacity(0.3),
+            ? AppColors.primaryColor.withValues(alpha: 0.3)
+            : AppColors.lightGreen.withValues(alpha: 0.3),
         width: 1.5,
       );
     }
@@ -128,7 +128,7 @@ class CalendarDayCell extends StatelessWidget {
     if (isSelected) {
       return [
         BoxShadow(
-          color: AppColors.primaryColor.withOpacity(0.3),
+          color: AppColors.primaryColor.withValues(alpha: 0.3),
           blurRadius: 8,
           spreadRadius: 1,
           offset: const Offset(0, 2),
@@ -138,7 +138,7 @@ class CalendarDayCell extends StatelessWidget {
     if (isImportantEvent && !isSelected) {
       return [
         BoxShadow(
-          color: AppColors.primaryColor.withOpacity(0.1),
+          color: AppColors.primaryColor.withValues(alpha: 0.1),
           blurRadius: 6,
           spreadRadius: 0.5,
           offset: const Offset(0, 2),

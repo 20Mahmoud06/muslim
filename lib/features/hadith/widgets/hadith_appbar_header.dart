@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../shared/custom_text.dart';
 
@@ -13,13 +13,13 @@ class HadithAppBarHeader extends StatelessWidget {
         Container(
           padding: EdgeInsets.all(16.w),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.1),
+            color: Colors.white.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.book_rounded,
             size: 44.sp,
-            color: Colors.white.withOpacity(0.9),
+            color: Colors.white.withValues(alpha: 0.9),
           ),
         ),
         SizedBox(height: 12.h),
@@ -29,10 +29,10 @@ class HadithAppBarHeader extends StatelessWidget {
             vertical: 10.h,
           ),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.15),
+            color: Colors.white.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(16.r),
             border: Border.all(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               width: 1,
             ),
           ),
@@ -40,14 +40,14 @@ class HadithAppBarHeader extends StatelessWidget {
             children: [
               Icon(
                 Icons.format_quote_rounded,
-                color: Colors.white.withOpacity(0.7),
+                color: Colors.white.withValues(alpha: 0.7),
                 size: 18.sp,
               ),
               SizedBox(height: 6.h),
               CustomText(
                 text: 'للإمام يحيى بن شرف النووي',
                 fontSize: 14.sp,
-                textColor: Colors.white.withOpacity(0.95),
+                textColor: Colors.white.withValues(alpha: 0.95),
                 fontWeight: FontWeight.w500,
               ),
             ],

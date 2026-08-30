@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/custom_text.dart';
@@ -77,7 +77,7 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
       child: FadeTransition(
         opacity: _fadeAnimation,
         child: Container(
-          color: Colors.black.withOpacity(0.75),
+          color: Colors.black.withValues(alpha: 0.75),
           child: Center(
             child: SlideTransition(
               position: _slideAnimation,
@@ -105,13 +105,13 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
                       borderRadius: BorderRadius.circular(28.r),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primaryColor.withOpacity(0.6),
+                          color: AppColors.primaryColor.withValues(alpha: 0.6),
                           blurRadius: 30,
                           spreadRadius: 8,
                         ),
                       ],
                       border: Border.all(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         width: 1.5,
                       ),
                     ),
@@ -128,10 +128,10 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
                               child: Container(
                                 padding: EdgeInsets.all(10.w),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.15),
+                                  color: Colors.white.withValues(alpha: 0.15),
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: Colors.white.withOpacity(0.3),
+                                    color: Colors.white.withValues(alpha: 0.3),
                                     width: 1,
                                   ),
                                 ),
@@ -148,15 +148,15 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
                           Container(
                             padding: EdgeInsets.all(16.w),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
+                              color: Colors.white.withValues(alpha: 0.15),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha: 0.3),
                                 width: 2,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
+                                  color: Colors.black.withValues(alpha: 0.1),
                                   blurRadius: 10,
                                   spreadRadius: 2,
                                 ),
@@ -177,7 +177,7 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
                               vertical: 12.h,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.1),
+                              color: Colors.white.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(20.r),
                             ),
                             child: CustomText(
@@ -203,7 +203,7 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
                                     gradient: LinearGradient(
                                       colors: [
                                         Colors.transparent,
-                                        Colors.white.withOpacity(0.6),
+                                        Colors.white.withValues(alpha: 0.6),
                                         Colors.transparent,
                                       ],
                                     ),
@@ -249,7 +249,7 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
       width: 6.w,
       height: 6.w,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.6),
+        color: Colors.white.withValues(alpha: 0.6),
         shape: BoxShape.circle,
       ),
     );
@@ -263,10 +263,10 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
     return Container(
       padding: EdgeInsets.all(20.w),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.08),
+        color: Colors.white.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(20.r),
         border: Border.all(
-          color: Colors.white.withOpacity(0.15),
+          color: Colors.white.withValues(alpha: 0.15),
           width: 1,
         ),
       ),
@@ -277,7 +277,7 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
             children: [
               Icon(
                 icon,
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white.withValues(alpha: 0.9),
                 size: 22.sp,
               ),
               SizedBox(width: 8.w),
@@ -294,7 +294,7 @@ class _NameDetailOverlayState extends State<NameDetailOverlay>
             text: content,
             textAlign: TextAlign.center,
             fontSize: 17.sp,
-            textColor: Colors.white.withOpacity(0.95),
+            textColor: Colors.white.withValues(alpha: 0.95),
             height: 1.9,
           ),
         ],

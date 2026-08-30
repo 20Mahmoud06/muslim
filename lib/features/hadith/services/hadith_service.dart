@@ -1,4 +1,5 @@
-import 'dart:convert';
+﻿import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../model/hadith_model.dart';
 
@@ -30,7 +31,7 @@ class HadithService {
 
       return _cachedHadiths!;
     } catch (e) {
-      print('خطأ في تحميل الأحاديث: $e');
+      debugPrint('خطأ في تحميل الأحاديث: $e');
       return [];
     }
   }
@@ -44,7 +45,7 @@ class HadithService {
         orElse: () => hadiths.first,
       );
     } catch (e) {
-      print('خطأ في الحصول على الحديث: $e');
+      debugPrint('خطأ في الحصول على الحديث: $e');
       return null;
     }
   }
@@ -58,7 +59,7 @@ class HadithService {
       final random = DateTime.now().millisecondsSinceEpoch % hadiths.length;
       return hadiths[random];
     } catch (e) {
-      print('خطأ في الحصول على حديث عشوائي: $e');
+      debugPrint('خطأ في الحصول على حديث عشوائي: $e');
       return null;
     }
   }
@@ -77,7 +78,7 @@ class HadithService {
       final index = dayOfYear % hadiths.length;
       return hadiths[index];
     } catch (e) {
-      print('خطأ في الحصول على حديث اليوم: $e');
+      debugPrint('خطأ في الحصول على حديث اليوم: $e');
       return null;
     }
   }
@@ -95,7 +96,7 @@ class HadithService {
                 false);
       }).toList();
     } catch (e) {
-      print('خطأ في البحث: $e');
+      debugPrint('خطأ في البحث: $e');
       return [];
     }
   }

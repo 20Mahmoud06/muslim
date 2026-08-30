@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use_from_same_package, unused_element_parameter
+
 part of '/quran.dart';
 
 class _DefaultFontsPage extends StatelessWidget {

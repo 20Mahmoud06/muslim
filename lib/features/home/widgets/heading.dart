@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:async';
 import 'package:skeletonizer/skeletonizer.dart';
-import '../../../shared/custom_text.dart';
 import '../../hijri_calendar/model/hijri_date_result.dart';
 import '../../prayer_times/models/prayer_times_model.dart';
 import '../../prayer_times/services/prayer_times_service.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_qiblah/flutter_qiblah.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
@@ -22,7 +22,7 @@ class BuildAdditionalInfo extends StatelessWidget {
         borderRadius: BorderRadius.circular(16.r),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryColor.withOpacity(0.06),
+            color: AppColors.primaryColor.withValues(alpha: 0.06),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -39,7 +39,7 @@ class BuildAdditionalInfo extends StatelessWidget {
           Container(
             width: 1,
             height: 40.h,
-            color: AppColors.grey.withOpacity(0.2),
+            color: AppColors.grey.withValues(alpha: 0.2),
           ),
           _InfoItem(
             label: 'اتجاه القبلة',
