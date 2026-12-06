@@ -1,0 +1,12 @@
+include: package:flutter_lints/flutter.yaml
+
+# Keep upstream Workmanager 0.6.0 lint conventions local to the fork. The
+# Android-only lock hook is separately covered by its Kotlin unit tests.
+linter:
+  rules:
+    avoid_function_literals_in_foreach_calls: false
+    constant_identifier_names: false
+    no_leading_underscores_for_library_prefixes: false
+    prefer_const_constructors: false
+    unnecessary_library_name: false
+    strict_top_level_inference: false

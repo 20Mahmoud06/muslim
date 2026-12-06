@@ -29,6 +29,19 @@
             </intent-filter>
         </receiver>
 
+        <!-- Recalculate date-specific prayer alarms after wall-clock/timezone changes. -->
+        <receiver
+            android:name=".PrayerNotificationRefreshReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- ✅ مهم جداً - بدونه الإشعارات المجدولة مش بتشتغل -->
         <receiver
             android:name="me.carda.awesome_notifications.core.receivers.ScheduledNotificationReceiver"

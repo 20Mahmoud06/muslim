@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lottie/lottie.dart';
 import 'package:muslim/features/onboarding/widgets/custom_onboarding.dart';
@@ -43,7 +43,8 @@ class _LocationScreenState extends State<LocationScreen> {
           textColor: AppColors.primaryColor,
         ),
         content: CustomText(
-          text: 'تم رفض الإذن بشكل دائم. يرجى تفعيله من إعدادات التطبيق للحصول على أوقات الصلاة الدقيقة.',
+          text:
+              'تم رفض الإذن بشكل دائم. يرجى تفعيله من إعدادات التطبيق للحصول على أوقات الصلاة الدقيقة.',
           textColor: AppColors.grey,
           height: 1.5,
         ),
@@ -54,10 +55,7 @@ class _LocationScreenState extends State<LocationScreen> {
               // إكمال حتى بدون موقع
               _completeOnboarding();
             },
-            child: CustomText(
-              text: 'تخطي',
-              textColor: AppColors.grey,
-            ),
+            child: CustomText(text: 'تخطي', textColor: AppColors.grey),
           ),
           TextButton(
             onPressed: () async {
@@ -102,33 +100,28 @@ class _LocationScreenState extends State<LocationScreen> {
       // 2. محاولة الحصول على الموقع وحساب مواقيت الصلاة
       final position = await PrayerTimesService.getCurrentLocation();
       if (position != null) {
-        // حساب مواقيت الصلاة
-        final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
-          latitude: position.latitude,
-          longitude: position.longitude,
-          scheduleNotifications: true, // جدولة إشعارات الصلاة
-        );
-
-        if (prayerTimes != null) {
-          debugPrint('✅ تم حساب مواقيت الصلاة وجدولة الإشعارات');
-        }
-
-        // حفظ الموقع
         final city = await PrayerTimesService.getCityName(
           position.latitude,
           position.longitude,
         );
-        await PrayerTimesService.saveLocation(
-          position.latitude,
-          position.longitude,
-          city ?? 'موقعك الحالي',
+        await PrayerTimesService.saveLocation(position, city ?? 'موقعك الحالي');
+
+        // Calculate and schedule only after the location has been persisted.
+        final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
+          latitude: position.latitude,
+          longitude: position.longitude,
+          scheduleNotifications: true,
         );
+        if (prayerTimes != null) {
+          debugPrint('✅ تم حساب مواقيت الصلاة وجدولة الإشعارات');
+        }
       } else {
         debugPrint('⚠️ لم يتم الحصول على الموقع');
       }
 
       // 3. جدولة التذكيرات اليومية (الجمعة، سورة الملك، الورد)
-      final dailyRemindersEnabled = prefs.getBool('notification_permission') ?? false;
+      final dailyRemindersEnabled =
+          prefs.getBool('notification_permission') ?? false;
       if (dailyRemindersEnabled) {
         await NotificationService.scheduleDailyReminders();
         debugPrint('✅ تم جدولة التذكيرات اليومية');
@@ -160,46 +153,46 @@ class _LocationScreenState extends State<LocationScreen> {
     return Stack(
       children: [
         CustomOnboarding(
-      imageWidget: Lottie.asset(
-        'assets/animations/location.json',
-        height: 250.h,
-        fit: BoxFit.cover,
-      ),
-      topPadding: 120,
-      imageHeight: 190,
-      titleTopPadding: 38,
-      descriptionTopPadding: 20,
-      buttonTopPadding: 55,
-      bottomPadding: 0,
-      title: 'فعّل الموقع',
-      description:
-      'اسمح للتطبيق بتحديد موقعك للحصول على أوقات الصلاة الدقيقة وجدولة الإشعارات تلقائياً.',
-      buttonText: _isProcessing ? 'جاري التحميل...' : 'السماح',
-      onButtonPressed: _isProcessing
-          ? null
-          : () async {
-        try {
-          final status = await Permission.location.request();
+          imageWidget: Lottie.asset(
+            'assets/animations/location.json',
+            height: 250.h,
+            fit: BoxFit.cover,
+          ),
+          topPadding: 120,
+          imageHeight: 190,
+          titleTopPadding: 38,
+          descriptionTopPadding: 20,
+          buttonTopPadding: 55,
+          bottomPadding: 0,
+          title: 'فعّل الموقع',
+          description:
+              'اسمح للتطبيق بتحديد موقعك للحصول على أوقات الصلاة الدقيقة وجدولة الإشعارات تلقائياً.',
+          buttonText: _isProcessing ? 'جاري التحميل...' : 'السماح',
+          onButtonPressed: _isProcessing
+              ? null
+              : () async {
+                  try {
+                    final status = await Permission.location.request();
 
-          if (status.isGranted || status.isLimited) {
-            await _completeOnboarding();
-          } else if (status.isPermanentlyDenied) {
-            _showSettingsDialog('الموقع');
-          } else {
-            // نبذة قصيرة ثم نكمل على أي حال
-            _showPermissionSnackBar('سيتم استخدام موقع تقريبي');
-            await Future.delayed(const Duration(seconds: 2));
-            if (mounted) await _completeOnboarding();
-          }
-        } catch (e) {
-          debugPrint('خطأ في طلب إذن الموقع: $e');
-          _showPermissionSnackBar('سيتم استخدام موقع تقريبي');
-          await Future.delayed(const Duration(seconds: 2));
-          if (mounted) await _completeOnboarding();
-        }
-      },
-      showNextButton: false,
-    ),
+                    if (status.isGranted || status.isLimited) {
+                      await _completeOnboarding();
+                    } else if (status.isPermanentlyDenied) {
+                      _showSettingsDialog('الموقع');
+                    } else {
+                      // نبذة قصيرة ثم نكمل على أي حال
+                      _showPermissionSnackBar('سيتم استخدام موقع تقريبي');
+                      await Future.delayed(const Duration(seconds: 2));
+                      if (mounted) await _completeOnboarding();
+                    }
+                  } catch (e) {
+                    debugPrint('خطأ في طلب إذن الموقع: $e');
+                    _showPermissionSnackBar('سيتم استخدام موقع تقريبي');
+                    await Future.delayed(const Duration(seconds: 2));
+                    if (mounted) await _completeOnboarding();
+                  }
+                },
+          showNextButton: false,
+        ),
         if (_isProcessing)
           Container(
             color: Colors.black.withValues(alpha: 0.4),

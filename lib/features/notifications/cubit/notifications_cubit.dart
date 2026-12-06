@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:awesome_notifications/awesome_notifications.dart';
 import '../constants/notification_constants.dart';
 import '../services/notification_service.dart';
-import '../../prayer_times/services/prayer_times_service.dart';
 
 class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
   NotificationSettingsCubit() : super(NotificationSettingsInitial());
@@ -15,18 +14,19 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      emit(NotificationSettingsLoaded(
-        prayerNotificationsEnabled:
-        prefs.getBool(NotificationConstants.prayerNotificationsKey) ?? true,
-        iqamahNotificationsEnabled:
-        prefs.getBool(NotificationConstants.iqamahNotificationsKey) ?? true,
-        fridayKahfEnabled:
-        prefs.getBool(NotificationConstants.fridayKahfKey) ?? true,
-        nightMulkEnabled:
-        prefs.getBool(NotificationConstants.nightMulkKey) ?? true,
-        dailyWirdEnabled:
-        prefs.getBool(NotificationConstants.dailyWirdKey) ?? true,
-      ));
+      emit(
+        NotificationSettingsLoaded(
+          prayerNotificationsEnabled:
+              prefs.getBool(NotificationConstants.prayerNotificationsKey) ??
+              true,
+          fridayKahfEnabled:
+              prefs.getBool(NotificationConstants.fridayKahfKey) ?? true,
+          nightMulkEnabled:
+              prefs.getBool(NotificationConstants.nightMulkKey) ?? true,
+          dailyWirdEnabled:
+              prefs.getBool(NotificationConstants.dailyWirdKey) ?? true,
+        ),
+      );
     } catch (e) {
       emit(NotificationSettingsError('فشل تحميل الإعدادات: ${e.toString()}'));
     }
@@ -42,59 +42,29 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
       await prefs.setBool(NotificationConstants.prayerNotificationsKey, value);
 
       emit(currentState.copyWith(prayerNotificationsEnabled: value));
-
-      if (value) {
-        await _reschedulePrayerNotifications();
-        emit(const NotificationSettingsSuccess('تم تفعيل إشعارات الصلاة 🕌'));
-      } else {
-        await NotificationService.cancelPrayerNotifications();
-        emit(const NotificationSettingsSuccess('تم إلغاء إشعارات الصلاة'));
+      final result = await NotificationService.reconcilePrayerNotifications();
+      if (!result.success) {
+        emit(
+          NotificationSettingsError(
+            result.message ?? 'فشل تحديث إشعارات الصلاة',
+          ),
+        );
+        emit(currentState.copyWith(prayerNotificationsEnabled: value));
+        return;
       }
+      emit(
+        NotificationSettingsSuccess(
+          value ? 'تم تفعيل إشعارات الصلاة 🕌' : 'تم إلغاء إشعارات الصلاة',
+        ),
+      );
 
       // العودة للحالة الأساسية بعد إظهار الرسالة
       emit(currentState.copyWith(prayerNotificationsEnabled: value));
     } catch (e) {
-      emit(NotificationSettingsError('فشل تحديث إشعارات الصلاة: ${e.toString()}'));
-      emit(currentState);
-    }
-  }
-
-  Future<void> toggleIqamahNotifications(bool value) async {
-    if (state is! NotificationSettingsLoaded) return;
-
-    final currentState = state as NotificationSettingsLoaded;
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(NotificationConstants.iqamahNotificationsKey, value);
-
-      emit(currentState.copyWith(iqamahNotificationsEnabled: value));
-
-      if (value) {
-        await _rescheduleIqamahNotifications();
-        emit(const NotificationSettingsSuccess('تم تفعيل إشعارات الإقامة ⏳'));
-      } else {
-        await NotificationService.cancelIqamahNotifications();
-        emit(const NotificationSettingsSuccess('تم إلغاء إشعارات الإقامة'));
-      }
-
-      emit(currentState.copyWith(iqamahNotificationsEnabled: value));
-    } catch (e) {
-      emit(NotificationSettingsError('فشل تحديث إشعارات الإقامة: ${e.toString()}'));
-      emit(currentState);
-    }
-  }
-
-  Future<void> _rescheduleIqamahNotifications() async {
-    final savedLocation = await PrayerTimesService.getSavedLocation();
-    if (savedLocation != null) {
-      final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
-        latitude: savedLocation['latitude'],
-        longitude: savedLocation['longitude'],
+      emit(
+        NotificationSettingsError('فشل تحديث إشعارات الصلاة: ${e.toString()}'),
       );
-      if (prayerTimes != null) {
-        await NotificationService.scheduleIqamahNotifications(prayerTimes);
-      }
+      emit(currentState);
     }
   }
 
@@ -163,7 +133,9 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
 
       if (value) {
         await NotificationService.scheduleDailyReminders();
-        emit(const NotificationSettingsSuccess('تم تفعيل تذكير الورد اليومي 📿'));
+        emit(
+          const NotificationSettingsSuccess('تم تفعيل تذكير الورد اليومي 📿'),
+        );
       } else {
         await AwesomeNotifications().cancel(NotificationConstants.dailyWirdId);
         emit(const NotificationSettingsSuccess('تم إلغاء تذكير الورد اليومي'));
@@ -171,22 +143,10 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
 
       emit(currentState.copyWith(dailyWirdEnabled: value));
     } catch (e) {
-      emit(NotificationSettingsError('فشل تحديث الورد اليومي: ${e.toString()}'));
-      emit(currentState);
-    }
-  }
-
-  Future<void> _reschedulePrayerNotifications() async {
-    final savedLocation = await PrayerTimesService.getSavedLocation();
-    if (savedLocation != null) {
-      final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
-        latitude: savedLocation['latitude'],
-        longitude: savedLocation['longitude'],
+      emit(
+        NotificationSettingsError('فشل تحديث الورد اليومي: ${e.toString()}'),
       );
-      if (prayerTimes != null) {
-        await NotificationService.schedulePrayerNotifications(prayerTimes);
-        await NotificationService.scheduleIqamahNotifications(prayerTimes);
-      }
+      emit(currentState);
     }
   }
 }

@@ -5,18 +5,23 @@ import 'package:geocoding/geocoding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/services/native_location_service.dart';
 import '../models/prayer_times_model.dart';
+import '../prayer_times_calculator.dart';
 import '../../notifications/services/notification_service.dart';
 
 class PrayerTimesService {
   static const String _latKey = 'saved_latitude';
   static const String _lonKey = 'saved_longitude';
   static const String _cityKey = 'saved_city';
-  static const String _lastCalculatedDateKey = 'last_calculated_date';
   static const String _lastLocationCheckKey = 'last_location_check';
   static const String _manualLocationKey = 'is_manual_location';
+  static const String _savedLocationIsUserKey = 'saved_location_is_user';
   static const double _locationUpdateThresholdKm = 5.0;
 
   static bool _permissionRequestInProgress = false;
+  @visibleForTesting
+  static Future<NativeLocationResult?> Function()? lastKnownLocationOverride;
+  @visibleForTesting
+  static Future<Position?> Function()? currentLocationOverride;
 
   static Future<bool> isManualLocation() async {
     final prefs = await SharedPreferences.getInstance();
@@ -33,6 +38,7 @@ class PrayerTimesService {
     await prefs.setDouble(_lonKey, longitude);
     await prefs.setString(_cityKey, city);
     await prefs.setBool(_manualLocationKey, true);
+    await prefs.setBool(_savedLocationIsUserKey, true);
     await prefs.setInt(
       _lastLocationCheckKey,
       DateTime.now().millisecondsSinceEpoch,
@@ -101,8 +107,12 @@ class PrayerTimesService {
 
   static Future<Position?> getCurrentLocation() async {
     try {
+      final override = currentLocationOverride;
+      if (override != null) return await override();
+
       if (_lastFailedGpsAttempt != null &&
-          DateTime.now().difference(_lastFailedGpsAttempt!) < _gpsRetryCooldown) {
+          DateTime.now().difference(_lastFailedGpsAttempt!) <
+              _gpsRetryCooldown) {
         debugPrint('⏳ تم تجربة GPS مؤخراً وفشلت، انتظار فترة التهدئة');
         return null;
       }
@@ -113,7 +123,9 @@ class PrayerTimesService {
       // المحاولة 0: استخدام الكود الأصلي (LocationManager مباشرة بدون GMS)
       final nativeResult = await NativeLocationService.getCurrentLocation();
       if (nativeResult != null) {
-        debugPrint('✅ تم الحصول على الموقع عبر الكود الأصلي (Native LocationManager)');
+        debugPrint(
+          '✅ تم الحصول على الموقع عبر الكود الأصلي (Native LocationManager)',
+        );
         return Position(
           latitude: nativeResult.latitude,
           longitude: nativeResult.longitude,
@@ -151,7 +163,9 @@ class PrayerTimesService {
           ),
         );
       } catch (e) {
-        debugPrint('⚠️ فشل الحصول على الموقع عبر خدمات جوجل، جاري المحاولة عبر مدير الموقع الأصلي: $e');
+        debugPrint(
+          '⚠️ فشل الحصول على الموقع عبر خدمات جوجل، جاري المحاولة عبر مدير الموقع الأصلي: $e',
+        );
       }
 
       // المحاولة 3: استخدام LocationManager الأصلي (يعمل على أجهزة هواوي/هونر بدون خدمات جوجل)
@@ -165,12 +179,16 @@ class PrayerTimesService {
             ),
           );
         } catch (e) {
-          debugPrint('⚠️ فشل الحصول على الموقع عبر مدير الموقع الأصلي أيضاً: $e');
+          debugPrint(
+            '⚠️ فشل الحصول على الموقع عبر مدير الموقع الأصلي أيضاً: $e',
+          );
         }
       }
 
       if (position != null) {
-        debugPrint('✅ تم الحصول على الموقع: ${position.latitude}, ${position.longitude}');
+        debugPrint(
+          '✅ تم الحصول على الموقع: ${position.latitude}, ${position.longitude}',
+        );
       } else {
         _lastFailedGpsAttempt = DateTime.now();
         debugPrint('❌ فشلت جميع محاولات الحصول على الموقع');
@@ -185,8 +203,10 @@ class PrayerTimesService {
 
   static Future<String?> getCityName(double latitude, double longitude) async {
     try {
-      List<Placemark> placemarks =
-      await placemarkFromCoordinates(latitude, longitude);
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        latitude,
+        longitude,
+      );
 
       if (placemarks.isNotEmpty) {
         final placemark = placemarks.first;
@@ -255,20 +275,24 @@ class PrayerTimesService {
     }
   }
 
-  static Future<void> saveLocation(double lat, double lon, String city) async {
+  static Future<void> saveLocation(Position position, String city) async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setDouble(_latKey, lat);
-      await prefs.setDouble(_lonKey, lon);
+      await prefs.setDouble(_latKey, position.latitude);
+      await prefs.setDouble(_lonKey, position.longitude);
       await prefs.setString(_cityKey, city);
-      await prefs.setInt(_lastLocationCheckKey, DateTime.now().millisecondsSinceEpoch);
+      await prefs.setBool(_savedLocationIsUserKey, true);
+      await prefs.setInt(
+        _lastLocationCheckKey,
+        DateTime.now().millisecondsSinceEpoch,
+      );
       debugPrint('✅ تم حفظ الموقع: $city');
     } catch (e) {
       debugPrint('خطأ في حفظ الموقع: $e');
     }
   }
 
-// مدة صلاحية الموقع المحفوظ = 5 دقائق
+  // مدة صلاحية الموقع المحفوظ = 5 دقائق
   static const int _locationCacheMinutes = 5;
 
   static Future<Map<String, dynamic>?> getSavedLocation() async {
@@ -280,9 +304,20 @@ class PrayerTimesService {
       final lastCheck = prefs.getInt(_lastLocationCheckKey) ?? 0;
 
       if (lat != null && lon != null) {
+        // Older versions persisted Cairo as a first-run fallback. Treat that
+        // legacy sentinel as unknown unless the user explicitly chose it.
+        final isLegacyFallback =
+            lat == _cairoLatitude &&
+            lon == _cairoLongitude &&
+            city == _defaultCity &&
+            !(prefs.getBool(_manualLocationKey) ?? false) &&
+            !(prefs.getBool(_savedLocationIsUserKey) ?? false);
+        if (isLegacyFallback) return null;
+
         final lastCheckTime = DateTime.fromMillisecondsSinceEpoch(lastCheck);
-        final minutesSinceLastCheck =
-            DateTime.now().difference(lastCheckTime).inMinutes;
+        final minutesSinceLastCheck = DateTime.now()
+            .difference(lastCheckTime)
+            .inMinutes;
 
         debugPrint('⏱️ آخر تحقق من الموقع: منذ $minutesSinceLastCheck دقيقة');
 
@@ -307,6 +342,32 @@ class PrayerTimesService {
   static const double _cairoLongitude = 31.2357;
   static const String _defaultCity = 'القاهرة';
 
+  /// Returns a usable saved location after a failed lookup, or an ephemeral
+  /// Cairo fallback for display/calculation. The fallback is never persisted.
+  static Map<String, dynamic> locationAfterLookupFailure({
+    Map<String, dynamic>? savedLocation,
+  }) {
+    final latitude = savedLocation?['latitude'];
+    final longitude = savedLocation?['longitude'];
+    if (savedLocation?['isFallback'] != true &&
+        latitude is num &&
+        longitude is num &&
+        latitude.isFinite &&
+        longitude.isFinite &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180) {
+      return Map<String, dynamic>.from(savedLocation!);
+    }
+    return {
+      'latitude': _cairoLatitude,
+      'longitude': _cairoLongitude,
+      'city': _defaultCity,
+      'isFallback': true,
+    };
+  }
+
   static Future<Map<String, dynamic>?> checkAndUpdateLocation() async {
     try {
       // لو الموقع يدوي (المستخدم اختار مدينته)، لا نطلب GPS
@@ -326,15 +387,20 @@ class PrayerTimesService {
 
       if (!isFirstLaunch &&
           _lastFailedGpsAttempt != null &&
-          DateTime.now().difference(_lastFailedGpsAttempt!) < _gpsRetryCooldown) {
+          DateTime.now().difference(_lastFailedGpsAttempt!) <
+              _gpsRetryCooldown) {
         debugPrint('⏳ GPS في فترة تهدئة، استخدام الموقع المحفوظ');
         return savedLocation;
       }
 
-      debugPrint('🔄 الموقع قديم أو غير موجود، جاري التحقق من الموقع الحالي...');
+      debugPrint(
+        '🔄 الموقع قديم أو غير موجود، جاري التحقق من الموقع الحالي...',
+      );
 
       if (isFirstLaunch) {
-        final lastKnown = await NativeLocationService.getLastKnownLocation();
+        final lastKnown =
+            await (lastKnownLocationOverride?.call() ??
+                NativeLocationService.getLastKnownLocation());
         if (lastKnown != null) {
           debugPrint('✅ تم الحصول على آخر موقع معروف عبر Native Location');
           final cityName = await getCityName(
@@ -342,7 +408,21 @@ class PrayerTimesService {
             lastKnown.longitude,
           );
           final finalCity = cityName ?? _defaultCity;
-          await saveLocation(lastKnown.latitude, lastKnown.longitude, finalCity);
+          await saveLocation(
+            Position(
+              latitude: lastKnown.latitude,
+              longitude: lastKnown.longitude,
+              accuracy: lastKnown.accuracy,
+              altitude: 0,
+              altitudeAccuracy: 0,
+              heading: 0,
+              headingAccuracy: 0,
+              speed: 0,
+              speedAccuracy: 0,
+              timestamp: DateTime.now(),
+            ),
+            finalCity,
+          );
           return {
             'latitude': lastKnown.latitude,
             'longitude': lastKnown.longitude,
@@ -357,19 +437,14 @@ class PrayerTimesService {
         debugPrint('⚠️ لا يمكن الحصول على الموقع الحالي');
         if (isFirstLaunch) {
           debugPrint('📍 أول تشغيل، استخدام الموقع الافتراضي: $_defaultCity');
-          await saveLocation(_cairoLatitude, _cairoLongitude, _defaultCity);
-          return {
-            'latitude': _cairoLatitude,
-            'longitude': _cairoLongitude,
-            'city': _defaultCity,
-          };
+          return locationAfterLookupFailure();
         }
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt(
           _lastLocationCheckKey,
           DateTime.now().millisecondsSinceEpoch,
         );
-        return savedLocation;
+        return locationAfterLookupFailure(savedLocation: savedLocation);
       }
 
       // لو في موقع محفوظ، قارن المسافة
@@ -398,11 +473,8 @@ class PrayerTimesService {
               currentPosition.longitude,
             );
             if (cityName != null && cityName.isNotEmpty) {
-              await saveLocation(
-                savedLocation['latitude'],
-                savedLocation['longitude'],
-                cityName,
-              );
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setString(_cityKey, cityName);
               return {...savedLocation, 'city': cityName};
             }
           }
@@ -418,18 +490,15 @@ class PrayerTimesService {
         currentPosition.longitude,
       );
 
-      final finalCity = cityName ??
+      final finalCity =
+          cityName ??
           await _getAdminAreaName(
             currentPosition.latitude,
             currentPosition.longitude,
           ) ??
           (savedLocation?['city'] ?? _defaultCity);
 
-      await saveLocation(
-        currentPosition.latitude,
-        currentPosition.longitude,
-        finalCity,
-      );
+      await saveLocation(currentPosition, finalCity);
 
       return {
         'latitude': currentPosition.latitude,
@@ -439,18 +508,11 @@ class PrayerTimesService {
     } catch (e) {
       debugPrint('خطأ في checkAndUpdateLocation: $e');
       final saved = await getSavedLocation();
-      if (saved != null) return saved;
-      // في حال وجود خطأ ولا يوجد موقع محفوظ، استخدم الافتراضي
-      await saveLocation(_cairoLatitude, _cairoLongitude, _defaultCity);
-      return {
-        'latitude': _cairoLatitude,
-        'longitude': _cairoLongitude,
-        'city': _defaultCity,
-      };
+      return locationAfterLookupFailure(savedLocation: saved);
     }
   }
 
-// جلب اسم المحافظة كـ fallback أخير
+  // جلب اسم المحافظة كـ fallback أخير
   static Future<String?> _getAdminAreaName(double lat, double lon) async {
     try {
       final placemarks = await placemarkFromCoordinates(lat, lon);
@@ -472,34 +534,37 @@ class PrayerTimesService {
     bool scheduleNotifications = true,
   }) async {
     try {
-      final coordinates = Coordinates(latitude, longitude);
       final now = DateTime.now();
       final date = DateTime(now.year, now.month, now.day);
 
       debugPrint('📅 التاريخ المستخدم: $date');
       debugPrint('🕐 الوقت الحالي: $now');
 
-      final params = CalculationMethodParameters.egyptian();
-      params.madhab = Madhab.shafi;
-
-      final prayerTimes = PrayerTimes(
-        coordinates: coordinates,
-        date: date,
-        calculationParameters: params,
-        precision: true,
+      final model = PrayerTimesCalculator.calculate(
+        latitude: latitude,
+        longitude: longitude,
+        localDate: date,
       );
 
-      final model = PrayerTimesModel.fromPrayerTimes(prayerTimes);
-
       debugPrint('✅ تم حساب مواقيت الصلاة بنجاح');
-      debugPrint('   الفجر: ${model.fajr} (${model.fajr.hour}:${model.fajr.minute})');
-      debugPrint('   الظهر: ${model.dhuhr} (${model.dhuhr.hour}:${model.dhuhr.minute})');
-      debugPrint('   العصر: ${model.asr} (${model.asr.hour}:${model.asr.minute})');
-      debugPrint('   المغرب: ${model.maghrib} (${model.maghrib.hour}:${model.maghrib.minute})');
-      debugPrint('   العشاء: ${model.isha} (${model.isha.hour}:${model.isha.minute})');
+      debugPrint(
+        '   الفجر: ${model.fajr} (${model.fajr.hour}:${model.fajr.minute})',
+      );
+      debugPrint(
+        '   الظهر: ${model.dhuhr} (${model.dhuhr.hour}:${model.dhuhr.minute})',
+      );
+      debugPrint(
+        '   العصر: ${model.asr} (${model.asr.hour}:${model.asr.minute})',
+      );
+      debugPrint(
+        '   المغرب: ${model.maghrib} (${model.maghrib.hour}:${model.maghrib.minute})',
+      );
+      debugPrint(
+        '   العشاء: ${model.isha} (${model.isha.hour}:${model.isha.minute})',
+      );
 
       if (scheduleNotifications) {
-        await _scheduleNotificationsIfNeeded(model);
+        await _scheduleNotificationsIfNeeded();
       }
 
       return model;
@@ -509,29 +574,13 @@ class PrayerTimesService {
     }
   }
 
-  static Future<void> _scheduleNotificationsIfNeeded(
-      PrayerTimesModel prayerTimes) async {
+  static Future<void> _scheduleNotificationsIfNeeded() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final prayerNotificationsEnabled =
-          prefs.getBool('prayer_notifications') ?? true;
-
-      if (!prayerNotificationsEnabled) {
-        debugPrint('⚠️ إشعارات الصلاة معطلة');
-        return;
-      }
-
-      final today = DateTime.now();
-      final todayStr = '${today.year}-${today.month}-${today.day}';
-      final lastCalculated = prefs.getString(_lastCalculatedDateKey);
-
-      if (lastCalculated != todayStr) {
-        await NotificationService.schedulePrayerNotifications(prayerTimes);
-        await NotificationService.scheduleIqamahNotifications(prayerTimes);
-        await prefs.setString(_lastCalculatedDateKey, todayStr);
-        debugPrint('✅ تم جدولة إشعارات الصلاة والإقامة ليوم جديد');
-      } else {
-        debugPrint('ℹ️ الإشعارات مجدولة بالفعل لهذا اليوم');
+      final result = await NotificationService.reconcilePrayerNotifications();
+      if (!result.success) {
+        debugPrint(
+          'Prayer notification reconciliation failed: ${result.message}',
+        );
       }
     } catch (e) {
       debugPrint('خطأ في جدولة الإشعارات: $e');

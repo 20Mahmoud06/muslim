@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:muslim/features/notifications/cubit/notifications_cubit.dart';
@@ -71,36 +71,36 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
         ),
         content: scheduled.isEmpty
             ? CustomText(
-          text: 'لا توجد إشعارات مجدولة',
-          fontSize: 14.sp,
-          textColor: Colors.grey,
-        )
+                text: 'لا توجد إشعارات مجدولة',
+                fontSize: 14.sp,
+                textColor: Colors.grey,
+              )
             : SizedBox(
-          width: double.maxFinite,
-          child: ListView.builder(
-            shrinkWrap: true,
-            itemCount: scheduled.length,
-            itemBuilder: (context, index) {
-              final notif = scheduled[index];
-              return ListTile(
-                leading: Icon(
-                  Icons.notifications_active,
-                  color: AppColors.primaryColor,
+                width: double.maxFinite,
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: scheduled.length,
+                  itemBuilder: (context, index) {
+                    final notif = scheduled[index];
+                    return ListTile(
+                      leading: Icon(
+                        Icons.notifications_active,
+                        color: AppColors.primaryColor,
+                      ),
+                      title: CustomText(
+                        text: notif.content?.title ?? 'بدون عنوان',
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      subtitle: CustomText(
+                        text: notif.content?.body ?? '',
+                        fontSize: 12.sp,
+                        textColor: Colors.grey,
+                      ),
+                    );
+                  },
                 ),
-                title: CustomText(
-                  text: notif.content?.title ?? 'بدون عنوان',
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-                subtitle: CustomText(
-                  text: notif.content?.body ?? '',
-                  fontSize: 12.sp,
-                  textColor: Colors.grey,
-                ),
-              );
-            },
-          ),
-        ),
+              ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -144,8 +144,10 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: Colors.white,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -161,9 +163,7 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
           if (state is NotificationSettingsLoading ||
               state is NotificationSettingsInitial) {
             return Center(
-              child: CircularProgressIndicator(
-                color: AppColors.primaryColor,
-              ),
+              child: CircularProgressIndicator(color: AppColors.primaryColor),
             );
           }
 
@@ -172,8 +172,7 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.error_outline,
-                      size: 64.sp, color: Colors.red),
+                  Icon(Icons.error_outline, size: 64.sp, color: Colors.red),
                   SizedBox(height: 16.h),
                   CustomText(
                     text: state.message,
@@ -183,7 +182,9 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
                   ),
                   SizedBox(height: 24.h),
                   ElevatedButton(
-                    onPressed: () => context.read<NotificationSettingsCubit>().loadSettings(),
+                    onPressed: () => context
+                        .read<NotificationSettingsCubit>()
+                        .loadSettings(),
                     child: const Text('إعادة المحاولة'),
                   ),
                 ],
@@ -219,7 +220,7 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
                     Expanded(
                       child: CustomText(
                         text:
-                        'الإشعارات تعمل حتى لو كان التطبيق مغلقاً\nتتجدد تلقائياً كل يوم',
+                            'الإشعارات تعمل حتى لو كان التطبيق مغلقاً\nتتجدد تلقائياً كل يوم',
                         fontSize: 14.sp,
                         textColor: AppColors.secondaryColor,
                         height: 1.5,
@@ -247,20 +248,6 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
 
               SizedBox(height: 24.h),
 
-              // إشعارات الإقامة
-              const NotificationSectionHeader(title: 'إشعارات الإقامة'),
-              SizedBox(height: 12.h),
-              NotificationCard(
-                icon: Icons.timer_outlined,
-                title: 'إشعارات مواعيد الإقامة',
-                subtitle: 'إشعار صامت عند وقت الصلاة بمتبقي الإقامة وعند الإقامة بالصلاة القادمة',
-                value: state.iqamahNotificationsEnabled,
-                onChanged: (value) => context
-                    .read<NotificationSettingsCubit>()
-                    .toggleIqamahNotifications(value),
-                color: AppColors.primaryColor,
-              ),
-
               SizedBox(height: 24.h),
 
               // التذكيرات اليومية
@@ -272,7 +259,7 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
                 title: 'سورة الكهف',
                 subtitle: 'كل يوم جمعة - 10:00 صباحاً',
                 description:
-                'من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين',
+                    'من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين',
                 value: state.fridayKahfEnabled,
                 onChanged: (value) => context
                     .read<NotificationSettingsCubit>()
@@ -324,8 +311,11 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                icon: Icon(Icons.list_alt,
-                    color: AppColors.primaryColor, size: 20.sp),
+                icon: Icon(
+                  Icons.list_alt,
+                  color: AppColors.primaryColor,
+                  size: 20.sp,
+                ),
                 label: CustomText(
                   text: 'عرض الإشعارات المجدولة',
                   fontSize: 15.sp,
@@ -351,8 +341,11 @@ class __NotificationSettingsViewState extends State<_NotificationSettingsView> {
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                icon: Icon(Icons.help_outline,
-                    color: Colors.orange, size: 20.sp),
+                icon: Icon(
+                  Icons.help_outline,
+                  color: Colors.orange,
+                  size: 20.sp,
+                ),
                 label: CustomText(
                   text: 'مساعدة لمستخدمي Xiaomi',
                   fontSize: 15.sp,

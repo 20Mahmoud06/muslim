@@ -50,12 +50,11 @@ packages:
     source: hosted
     version: "2.13.0"
   audio_service:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: audio_service
-      sha256: cb122c7c2639d2a992421ef96b67948ad88c5221da3365ccef1031393a76e044
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/audio_service"
+      relative: true
+    source: path
     version: "0.18.18"
   audio_service_platform_interface:
     dependency: transitive
@@ -805,6 +804,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.3"
+  prayer_reconciliation_lock:
+    dependency: "direct main"
+    description:
+      path: "packages/prayer_reconciliation_lock"
+      relative: true
+    source: path
+    version: "0.1.0"
   provider:
     dependency: transitive
     description:
@@ -1113,6 +1119,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  workmanager:
+    dependency: "direct main"
+    description:
+      path: "packages/workmanager"
+      relative: true
+    source: path
+    version: "0.6.0"
   xdg_directories:
     dependency: transitive
     description:

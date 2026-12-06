@@ -54,6 +54,9 @@ dependencies:
   equatable: ^2.0.8
   get: ^4.7.3
   skeletonizer: ^2.1.3
+  workmanager: ^0.6.0
+  prayer_reconciliation_lock:
+    path: packages/prayer_reconciliation_lock
 
 dev_dependencies:
   flutter_test:
@@ -66,6 +69,14 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   flutter_native_splash: ^2.4.7
+
+# Workmanager's Android stop path must report successful engine destruction so
+# detached prayer-lock leases are released only after destroy() returns normally.
+dependency_overrides:
+  audio_service:
+    path: packages/audio_service
+  workmanager:
+    path: packages/workmanager
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

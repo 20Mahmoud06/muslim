@@ -34,6 +34,7 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = 36
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         versionCode = 3
         versionName = "1.0.2"
 
@@ -65,6 +66,11 @@ android {
 }
 dependencies {
     implementation("androidx.multidex:multidex:2.0.1")
+    implementation("androidx.work:work-runtime:2.9.0")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    testImplementation("junit:junit:4.13.2")
 }
 flutter {
     source = "../.."

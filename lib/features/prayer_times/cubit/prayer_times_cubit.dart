@@ -14,17 +14,16 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       // تحميل إعدادات الإشعارات
       final notificationSettings = await _loadNotificationSettings();
 
-      // فحص صلاحيات الموقع
-      final hasPermission = await PrayerTimesService.requestLocationPermission();
-
-      Map<String, dynamic>? location;
-
-      if (hasPermission) {
-        location = await PrayerTimesService.checkAndUpdateLocation();
+      // Reuse a saved location without requiring a fresh permission prompt.
+      Map<String, dynamic>? location =
+          await PrayerTimesService.getSavedLocation();
+      if (!_hasValidCoordinates(location)) {
+        final hasPermission =
+            await PrayerTimesService.requestLocationPermission();
+        if (hasPermission) {
+          location = await PrayerTimesService.checkAndUpdateLocation();
+        }
       }
-
-      // في حال فشل الحصول على الموقع، نحاول استخدام المحفوظ
-      location ??= await PrayerTimesService.getSavedLocation();
 
       if (location == null) {
         emit(const PrayerTimesError(message: 'فشل تحديد الموقع'));
@@ -35,7 +34,9 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
         latitude: location['latitude'],
         longitude: location['longitude'],
-        scheduleNotifications: hasPermission,
+        // The scheduler reads validated saved coordinates and does not need a
+        // fresh location permission to maintain prayer notifications.
+        scheduleNotifications: true,
       );
 
       if (prayerTimes == null) {
@@ -43,12 +44,13 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
         return;
       }
 
-      emit(PrayerTimesLoaded(
-        prayerTimes: prayerTimes,
-        cityName: location['city'] ?? 'موقعك الحالي',
-        notificationSettings: notificationSettings,
-      ));
-
+      emit(
+        PrayerTimesLoaded(
+          prayerTimes: prayerTimes,
+          cityName: location['city'] ?? 'موقعك الحالي',
+          notificationSettings: notificationSettings,
+        ),
+      );
     } catch (e) {
       emit(PrayerTimesError(message: 'خطأ في التحميل: ${e.toString()}'));
     }
@@ -65,10 +67,26 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
     };
   }
 
+  bool _hasValidCoordinates(Map<String, dynamic>? location) {
+    final latitude = location?['latitude'];
+    final longitude = location?['longitude'];
+    return latitude is num &&
+        longitude is num &&
+        latitude.isFinite &&
+        longitude.isFinite &&
+        latitude >= -90 &&
+        latitude <= 90 &&
+        longitude >= -180 &&
+        longitude <= 180;
+  }
+
   Future<void> togglePrayerNotification(String prayerKey, bool enabled) async {
     if (state is! PrayerTimesLoaded) return;
 
     final currentState = state as PrayerTimesLoaded;
+    final updatedSettings = Map<String, bool>.from(
+      currentState.notificationSettings,
+    );
 
     try {
       // حفظ الإعداد
@@ -76,13 +94,17 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       await prefs.setBool('notify_$prayerKey', enabled);
 
       // تحديث الإعدادات المحلية
-      final updatedSettings = Map<String, bool>.from(currentState.notificationSettings);
       updatedSettings[prayerKey] = enabled;
 
       emit(currentState.copyWith(notificationSettings: updatedSettings));
 
       // إعادة جدولة الإشعارات
-      await NotificationService.schedulePrayerNotifications(currentState.prayerTimes);
+      final result = await NotificationService.reconcilePrayerNotifications();
+      if (!result.success) {
+        throw StateError(
+          result.message ?? 'Prayer notification update failed.',
+        );
+      }
 
       // إظهار رسالة النجاح
       final prayerNames = {
@@ -94,16 +116,17 @@ class PrayerTimesCubit extends Cubit<PrayerTimesState> {
       };
       final prayerName = prayerNames[prayerKey] ?? prayerKey;
 
-      emit(PrayerTimesNotificationUpdated(
-        enabled ? 'تم تفعيل إشعار $prayerName' : 'تم إيقاف إشعار $prayerName',
-      ));
+      emit(
+        PrayerTimesNotificationUpdated(
+          enabled ? 'تم تفعيل إشعار $prayerName' : 'تم إيقاف إشعار $prayerName',
+        ),
+      );
 
       // العودة للحالة المحدّثة
       emit(currentState.copyWith(notificationSettings: updatedSettings));
-
     } catch (e) {
       emit(PrayerTimesError(message: 'فشل تحديث الإشعار: ${e.toString()}'));
-      emit(currentState);
+      emit(currentState.copyWith(notificationSettings: updatedSettings));
     }
   }
 

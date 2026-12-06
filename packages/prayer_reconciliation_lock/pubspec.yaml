@@ -1,0 +1,23 @@
+name: prayer_reconciliation_lock
+description: Android native lock for serializing prayer notification reconciliation.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.4
+  flutter: '>=3.38.4'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.mahmoudsafa.prayer_reconciliation_lock
+        pluginClass: PrayerReconciliationLockPlugin

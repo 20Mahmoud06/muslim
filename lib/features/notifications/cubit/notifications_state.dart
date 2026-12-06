@@ -13,14 +13,12 @@ class NotificationSettingsLoading extends NotificationSettingsState {}
 
 class NotificationSettingsLoaded extends NotificationSettingsState {
   final bool prayerNotificationsEnabled;
-  final bool iqamahNotificationsEnabled;
   final bool fridayKahfEnabled;
   final bool nightMulkEnabled;
   final bool dailyWirdEnabled;
 
   const NotificationSettingsLoaded({
     required this.prayerNotificationsEnabled,
-    required this.iqamahNotificationsEnabled,
     required this.fridayKahfEnabled,
     required this.nightMulkEnabled,
     required this.dailyWirdEnabled,
@@ -28,16 +26,13 @@ class NotificationSettingsLoaded extends NotificationSettingsState {
 
   NotificationSettingsLoaded copyWith({
     bool? prayerNotificationsEnabled,
-    bool? iqamahNotificationsEnabled,
     bool? fridayKahfEnabled,
     bool? nightMulkEnabled,
     bool? dailyWirdEnabled,
   }) {
     return NotificationSettingsLoaded(
       prayerNotificationsEnabled:
-      prayerNotificationsEnabled ?? this.prayerNotificationsEnabled,
-      iqamahNotificationsEnabled:
-      iqamahNotificationsEnabled ?? this.iqamahNotificationsEnabled,
+          prayerNotificationsEnabled ?? this.prayerNotificationsEnabled,
       fridayKahfEnabled: fridayKahfEnabled ?? this.fridayKahfEnabled,
       nightMulkEnabled: nightMulkEnabled ?? this.nightMulkEnabled,
       dailyWirdEnabled: dailyWirdEnabled ?? this.dailyWirdEnabled,
@@ -47,7 +42,6 @@ class NotificationSettingsLoaded extends NotificationSettingsState {
   @override
   List<Object?> get props => [
     prayerNotificationsEnabled,
-    iqamahNotificationsEnabled,
     fridayKahfEnabled,
     nightMulkEnabled,
     dailyWirdEnabled,

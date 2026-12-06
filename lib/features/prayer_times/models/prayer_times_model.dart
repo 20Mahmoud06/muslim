@@ -33,9 +33,17 @@ class PrayerTimesModel {
     return utcTime;
   }
 
-  factory PrayerTimesModel.fromPrayerTimes(PrayerTimes prayerTimes) {
-    final current = prayerTimes.currentPrayer(date: DateTime.now());
-    final next = prayerTimes.nextPrayer();
+  factory PrayerTimesModel.fromPrayerTimes(
+    PrayerTimes prayerTimes, {
+    DateTime? evaluationTime,
+  }) {
+    final effectiveEvaluationTime = evaluationTime ?? DateTime.now();
+    final current = prayerTimes.currentPrayer(
+      date: effectiveEvaluationTime,
+    );
+    final next = prayerTimes.nextPrayer(
+      date: effectiveEvaluationTime,
+    );
 
     return PrayerTimesModel(
       // ⭐ تحويل كل الأوقات للتوقيت المحلي
