@@ -5,6 +5,9 @@ import 'package:workmanager/workmanager.dart';
 class PrayerNotificationWork {
   PrayerNotificationWork._();
 
+  @visibleForTesting
+  static Future<void> Function()? repairSchedulerOverride;
+
   static const String periodicUniqueName = 'prayer_notification_maintenance_v1';
   static const String repairUniqueName = 'prayer_notification_repair_v1';
   // Clock/boot events and failure repair share one KEEP one-off chain so a
@@ -17,6 +20,11 @@ class PrayerNotificationWork {
 
   static Future<void> scheduleRepairIfAndroid() async {
     if (defaultTargetPlatform != TargetPlatform.android) return;
+    final override = repairSchedulerOverride;
+    if (override != null) {
+      await override();
+      return;
+    }
     await registerRepair(
       isAndroid: true,
       register: (uniqueName, taskName, policy, backoff, delay) =>

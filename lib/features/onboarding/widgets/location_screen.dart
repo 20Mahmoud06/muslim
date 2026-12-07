@@ -98,22 +98,37 @@ class _LocationScreenState extends State<LocationScreen> {
       debugPrint('✅ تم حفظ حالة الـ onboarding');
 
       // 2. محاولة الحصول على الموقع وحساب مواقيت الصلاة
+      final locationGeneration =
+          PrayerTimesService.beginAutomaticLocationUpdate();
       final position = await PrayerTimesService.getCurrentLocation();
       if (position != null) {
+        if (!await PrayerTimesService.canContinueAutomaticLocationUpdate(
+          locationGeneration,
+        )) {
+          return;
+        }
         final city = await PrayerTimesService.getCityName(
           position.latitude,
           position.longitude,
+          automaticUpdateToken: locationGeneration,
         );
-        await PrayerTimesService.saveLocation(position, city ?? 'موقعك الحالي');
+        final locationSaved = await PrayerTimesService.saveLocation(
+          position,
+          city ?? 'موقعك الحالي',
+          expectedGeneration: locationGeneration,
+        );
 
-        // Calculate and schedule only after the location has been persisted.
-        final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
-          latitude: position.latitude,
-          longitude: position.longitude,
-          scheduleNotifications: true,
-        );
-        if (prayerTimes != null) {
-          debugPrint('✅ تم حساب مواقيت الصلاة وجدولة الإشعارات');
+        // Do not calculate or reconcile from a GPS result invalidated by a
+        // newer manual selection.
+        if (locationSaved) {
+          final prayerTimes = await PrayerTimesService.calculatePrayerTimes(
+            latitude: position.latitude,
+            longitude: position.longitude,
+            scheduleNotifications: true,
+          );
+          if (prayerTimes != null) {
+            debugPrint('✅ تم حساب مواقيت الصلاة وجدولة الإشعارات');
+          }
         }
       } else {
         debugPrint('⚠️ لم يتم الحصول على الموقع');

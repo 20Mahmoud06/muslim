@@ -8,9 +8,14 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.os.Build
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.time.Instant
+import java.time.ZoneId
+import java.util.TimeZone
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -20,6 +25,7 @@ class NativeLocationHandler(private val context: Context) : MethodChannel.Method
         private const val CHANNEL = "com.mahmoudSafa.muslim/native_location"
         private const val NETWORK_TIMEOUT_MS = 3000L
         private const val GPS_TIMEOUT_MS = 10000L
+        private const val MAX_CURRENT_FIX_AGE_MS = 5 * 60 * 1000L
     }
 
     private val locationManager: LocationManager =
@@ -35,7 +41,38 @@ class NativeLocationHandler(private val context: Context) : MethodChannel.Method
             "getLocation" -> getLocation(result)
             "isLocationEnabled" -> isLocationEnabled(result)
             "getLastKnownLocation" -> getLastKnownLocation(result)
+            "getTimeZoneInfo" -> getTimeZoneInfo(result)
             else -> result.notImplemented()
+        }
+    }
+
+    private fun getTimeZoneInfo(result: MethodChannel.Result) {
+        try {
+            val nowMillis = System.currentTimeMillis()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val zone = ZoneId.systemDefault()
+                result.success(
+                    mapOf(
+                        "identifier" to zone.id,
+                        "offsetSeconds" to zone.rules
+                            .getOffset(Instant.ofEpochMilli(nowMillis))
+                            .totalSeconds,
+                    ),
+                )
+            } else {
+                // java.time is unavailable before API 26; Android's default
+                // TimeZone retains the system Olson ID on the supported API 24+
+                // range and supplies the effective offset for the same instant.
+                val zone = TimeZone.getDefault()
+                result.success(
+                    mapOf(
+                        "identifier" to zone.id,
+                        "offsetSeconds" to zone.getOffset(nowMillis) / 1000,
+                    ),
+                )
+            }
+        } catch (_: Exception) {
+            result.success(null)
         }
     }
 
@@ -119,9 +156,15 @@ class NativeLocationHandler(private val context: Context) : MethodChannel.Method
             try {
                 val loc = locationManager.getLastKnownLocation(provider)
                 if (loc != null) {
-                    val isFresh = System.currentTimeMillis() - loc.time <= 300_000L
+                    val ageNanos = SystemClock.elapsedRealtimeNanos() -
+                        loc.elapsedRealtimeNanos
+                    val isFresh = loc.time > 0L &&
+                        loc.elapsedRealtimeNanos > 0L &&
+                        ageNanos >= 0L &&
+                        ageNanos <= TimeUnit.MILLISECONDS.toNanos(MAX_CURRENT_FIX_AGE_MS)
                     if (isFresh) return loc
-                    if (includeStale && (best == null || loc.time > best.time)) {
+                    if (includeStale && (best == null ||
+                            loc.elapsedRealtimeNanos > best.elapsedRealtimeNanos)) {
                         best = loc
                     }
                 }
@@ -160,11 +203,24 @@ class NativeLocationHandler(private val context: Context) : MethodChannel.Method
     }
 
     private fun locationToMap(location: Location): Map<String, Any> {
+        val elapsedRealtimeNanos = location.elapsedRealtimeNanos
+        val elapsedAgeNanos = SystemClock.elapsedRealtimeNanos() - elapsedRealtimeNanos
+        val elapsedAgeMillis = if (
+            elapsedRealtimeNanos > 0L && elapsedAgeNanos >= 0L
+        ) {
+            TimeUnit.NANOSECONDS.toMillis(elapsedAgeNanos)
+        } else {
+            -1L
+        }
         return mapOf(
             "latitude" to location.latitude,
             "longitude" to location.longitude,
             "accuracy" to location.accuracy.toDouble(),
-            "provider" to (location.provider ?: "unknown")
+            "provider" to (location.provider ?: "unknown"),
+            // Preserve the fix's wall-clock timestamp for Geolocator Position.
+            "timestampMillis" to location.time,
+            // Monotonic age is robust to wall-clock/timezone changes.
+            "elapsedAgeMillis" to elapsedAgeMillis,
         )
     }
 }

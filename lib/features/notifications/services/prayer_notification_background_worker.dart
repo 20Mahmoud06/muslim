@@ -54,7 +54,7 @@ class PrayerNotificationBackgroundWorker {
     try {
       await initializeNotifications();
       final result = await reconcile();
-      if (result.success ||
+      if (NotificationService.isPrayerReconciliationComplete(result) ||
           result.message ==
               PrayerNotificationReconciler.missingLocationMessage) {
         return true;

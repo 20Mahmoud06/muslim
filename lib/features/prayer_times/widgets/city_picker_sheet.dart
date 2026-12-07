@@ -1,29 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:geolocator/geolocator.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/data/cities_data.dart';
 import '../../../shared/custom_text.dart';
-import '../services/prayer_times_service.dart';
 
 class CityPickerSheet extends StatefulWidget {
   const CityPickerSheet({super.key});
 
   static Future<CityData?> show(BuildContext context) async {
-    try {
-      final position = await PrayerTimesService.getCurrentLocation();
-      if (position != null) {
-        final cityName = await PrayerTimesService.getCityName(
-          position.latitude,
-          position.longitude,
-        );
-        if (cityName != null) {
-          final matched = _findNearestCity(position.latitude, position.longitude);
-          if (matched != null) return matched;
-        }
-      }
-    } catch (_) {}
-
     if (!context.mounted) return null;
     return showModalBottomSheet<CityData>(
       context: context,
@@ -31,20 +15,6 @@ class CityPickerSheet extends StatefulWidget {
       backgroundColor: Colors.transparent,
       builder: (_) => const CityPickerSheet(),
     );
-  }
-
-  static CityData? _findNearestCity(double lat, double lon) {
-    CityData? nearest;
-    double minDistance = double.infinity;
-    for (final city in cities) {
-      final distance = Geolocator.distanceBetween(lat, lon, city.latitude, city.longitude);
-      if (distance < minDistance) {
-        minDistance = distance;
-        nearest = city;
-      }
-    }
-    if (nearest != null && minDistance <= 50000) return nearest;
-    return null;
   }
 
   @override
@@ -117,7 +87,11 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                 prefixIcon: Icon(Icons.search, color: AppColors.primaryColor),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: Icon(Icons.close, color: Colors.grey, size: 18.sp),
+                        icon: Icon(
+                          Icons.close,
+                          color: Colors.grey,
+                          size: 18.sp,
+                        ),
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _searchQuery = '');
@@ -149,8 +123,11 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.search_off,
-                            size: 48.sp, color: Colors.grey.shade400),
+                        Icon(
+                          Icons.search_off,
+                          size: 48.sp,
+                          color: Colors.grey.shade400,
+                        ),
                         SizedBox(height: 8.h),
                         CustomText(
                           text: 'لا توجد نتائج لـ "$_searchQuery"',
@@ -181,8 +158,9 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                                 vertical: 4.h,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.primaryColor
-                                    .withValues(alpha: 0.1),
+                                color: AppColors.primaryColor.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(6.r),
                               ),
                               child: CustomText(
@@ -193,10 +171,12 @@ class _CityPickerSheetState extends State<CityPickerSheet> {
                               ),
                             ),
                           ),
-                          ...citiesInCountry.map((city) => _CityTile(
-                                city: city,
-                                onTap: () => Navigator.pop(context, city),
-                              )),
+                          ...citiesInCountry.map(
+                            (city) => _CityTile(
+                              city: city,
+                              onTap: () => Navigator.pop(context, city),
+                            ),
+                          ),
                           if (i < countries.length - 1)
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 8.w),

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../shared/custom_text.dart';
@@ -21,10 +21,7 @@ class CityLocationCard extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 14.h),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              AppColors.primaryColor,
-              AppColors.secondaryColor,
-            ],
+            colors: [AppColors.primaryColor, AppColors.secondaryColor],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -59,15 +56,24 @@ class CityLocationCard extends StatelessWidget {
               ),
             ),
             if (onRefreshTap != null)
-              GestureDetector(
-                onTap: onRefreshTap,
-                child: Container(
-                  padding: EdgeInsets.all(8.w),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(10.r),
+              Semantics(
+                button: true,
+                label: 'تغيير نمط الموقع أو اختيار مدينة',
+                child: InkWell(
+                  onTap: onRefreshTap,
+                  borderRadius: BorderRadius.circular(10.r),
+                  child: Container(
+                    padding: EdgeInsets.all(8.w),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: Icon(
+                      Icons.refresh,
+                      color: Colors.white,
+                      size: 20.sp,
+                    ),
                   ),
-                  child: Icon(Icons.refresh, color: Colors.white, size: 20.sp),
                 ),
               ),
             SizedBox(width: 12.w),

@@ -2,6 +2,8 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/services/device_time_zone_service.dart';
+import '../../prayer_times/services/prayer_times_service.dart';
 import 'package:prayer_reconciliation_lock/prayer_reconciliation_lock.dart';
 import '../../prayer_times/models/prayer_occurrence.dart';
 import '../constants/notification_constants.dart';
@@ -10,14 +12,23 @@ import 'prayer_notification_scheduler.dart';
 import 'prayer_notification_work.dart';
 
 class NotificationService {
-  static const String _savedLocationIsUserKey = 'saved_location_is_user';
-  static const double _legacyCairoFallbackLatitude = 30.0444;
-  static const double _legacyCairoFallbackLongitude = 31.2357;
-  static const String _legacyCairoFallbackCity = 'القاهرة';
   static const String _prayerScheduleFingerprintKey =
       'prayer_schedule_fingerprint_v2';
   static const String _pendingPrayerScheduleKey =
       'prayer_schedule_reconciliation_pending_v1';
+  static final Map<String, Future<PrayerReconciliationResult>>
+  _keyedReconciliationFlights = {};
+  static final Map<String, PrayerReconciliationResult>
+  _successfulKeyedReconciliations = {};
+  static bool _prayerReconciliationPending = false;
+  static int _reconciliationAttemptSequence = 0;
+  static int _latestReconciliationAttempt = 0;
+
+  static bool get hasPendingPrayerReconciliation =>
+      _prayerReconciliationPending;
+
+  @visibleForTesting
+  static Future<PrayerReconciliationResult> Function()? reconciliationOverride;
 
   static final PrayerNotificationReconciler _prayerReconciler =
       PrayerNotificationReconciler(
@@ -109,10 +120,82 @@ class NotificationService {
     }
   }
 
+  static Future<PrayerReconciliationResult> reconcilePrayerNotifications({
+    String? coalescingKey,
+  }) {
+    if (coalescingKey == null) return _performPrayerReconciliation();
+    final completed = _successfulKeyedReconciliations[coalescingKey];
+    if (completed != null) return Future.value(completed);
+    final inFlight = _keyedReconciliationFlights[coalescingKey];
+    if (inFlight != null) return inFlight;
+
+    final operation = _performPrayerReconciliation();
+    _keyedReconciliationFlights[coalescingKey] = operation;
+    return operation
+        .then((result) {
+          if (isPrayerReconciliationComplete(result)) {
+            _successfulKeyedReconciliations[coalescingKey] = result;
+            if (_successfulKeyedReconciliations.length > 32) {
+              _successfulKeyedReconciliations.remove(
+                _successfulKeyedReconciliations.keys.first,
+              );
+            }
+          }
+          return result;
+        })
+        .whenComplete(() {
+          if (identical(
+            _keyedReconciliationFlights[coalescingKey],
+            operation,
+          )) {
+            _keyedReconciliationFlights.remove(coalescingKey);
+          }
+        });
+  }
+
+  static Future<String> locationRevisionCoalescingKey({
+    required int revision,
+    DateTime? localDate,
+  }) async {
+    final timezone = await DeviceTimeZoneService.current();
+    final now = DateTime.now();
+    final date = localDate ?? now;
+    return 'location:$revision:${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}:${timezone.keySegment}:tz-transition-${PrayerTimesService.timeZoneRevision.value}';
+  }
+
+  static bool isPrayerReconciliationComplete(
+    PrayerReconciliationResult result,
+  ) =>
+      result.success &&
+      result.scheduleFailures.isEmpty &&
+      result.cancellationFailures.isEmpty;
+
   static Future<PrayerReconciliationResult>
-  reconcilePrayerNotifications() async {
-    final result = await _prayerReconciler.reconcile();
-    if (!result.success &&
+  _performPrayerReconciliation() async {
+    final attempt = ++_reconciliationAttemptSequence;
+    _latestReconciliationAttempt = attempt;
+    final override = reconciliationOverride;
+    late final PrayerReconciliationResult result;
+    try {
+      result = override == null
+          ? await _prayerReconciler.reconcile()
+          : await override();
+    } catch (_) {
+      if (_latestReconciliationAttempt == attempt) {
+        _prayerReconciliationPending = true;
+        _successfulKeyedReconciliations.clear();
+      }
+      rethrow;
+    }
+    final complete = isPrayerReconciliationComplete(result);
+    if (_latestReconciliationAttempt == attempt) {
+      _prayerReconciliationPending = !complete;
+    }
+    if (!complete && _latestReconciliationAttempt == attempt) {
+      // A prior successful key must not suppress retry after a partial run.
+      _successfulKeyedReconciliations.clear();
+    }
+    if (!complete &&
         result.message != PrayerNotificationReconciler.missingLocationMessage &&
         defaultTargetPlatform == TargetPlatform.android) {
       try {
@@ -124,20 +207,25 @@ class NotificationService {
     return result;
   }
 
+  @visibleForTesting
+  static void resetReconciliationCoalescingForTesting() {
+    _keyedReconciliationFlights.clear();
+    _successfulKeyedReconciliations.clear();
+    _prayerReconciliationPending = false;
+    _reconciliationAttemptSequence = 0;
+    _latestReconciliationAttempt = 0;
+    reconciliationOverride = null;
+  }
+
   static Future<PrayerNotificationSettings?>
   _loadPrayerNotificationSettings() async {
     final prefs = await SharedPreferences.getInstance();
-    final latitude = prefs.getDouble('saved_latitude');
-    final longitude = prefs.getDouble('saved_longitude');
-    final isLegacyFallback =
-        latitude == _legacyCairoFallbackLatitude &&
-        longitude == _legacyCairoFallbackLongitude &&
-        prefs.getString('saved_city') == _legacyCairoFallbackCity &&
-        !(prefs.getBool('is_manual_location') ?? false) &&
-        !(prefs.getBool(_savedLocationIsUserKey) ?? false);
+    final savedLocation = await PrayerTimesService.getSavedLocation();
+    final latitude = savedLocation?['latitude'] as double?;
+    final longitude = savedLocation?['longitude'] as double?;
     return PrayerNotificationSettings(
-      latitude: isLegacyFallback ? null : latitude,
-      longitude: isLegacyFallback ? null : longitude,
+      latitude: latitude,
+      longitude: longitude,
       globalEnabled:
           prefs.getBool(NotificationConstants.prayerNotificationsKey) ?? true,
       individualEnabled: {

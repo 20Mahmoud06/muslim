@@ -17,6 +17,9 @@ import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:muslim/features/notifications/services/notification_service.dart';
 import 'package:muslim/features/notifications/services/prayer_notification_background_worker.dart';
 import 'package:muslim/features/quran/widgets/quran_font_size_slider.dart';
+import 'package:muslim/features/prayer_times/services/location_resume_coordinator.dart';
+import 'package:muslim/features/prayer_times/services/prayer_times_service.dart';
+import 'package:muslim/core/services/device_time_zone_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,38 +87,87 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
-  Future<void>? _resumeReconciliation;
+  late final LocationResumeCoordinator _locationResumeCoordinator;
 
   @override
   void initState() {
     super.initState();
+    _locationResumeCoordinator = LocationResumeCoordinator(
+      isFixedLocation: PrayerTimesService.isManualLocation,
+      locationRevision: () => PrayerTimesService.locationRevision.value,
+      locationReconciliationKey: (revision) =>
+          NotificationService.locationRevisionCoalescingKey(revision: revision),
+      checkAutomaticLocation: () async {
+        await PrayerTimesService.checkAndUpdateLocation();
+      },
+      currentTimeZoneKey: () async =>
+          (await DeviceTimeZoneService.current()).keySegment,
+      refreshPrayerTimesForTimeZone: PrayerTimesService.notifyTimeZoneChanged,
+      hasPendingPrayerReconciliation: () =>
+          NotificationService.hasPendingPrayerReconciliation,
+      reconcilePrayerNotifications: (key) async {
+        final result = await NotificationService.reconcilePrayerNotifications(
+          coalescingKey: key,
+        );
+        return NotificationService.isPrayerReconciliationComplete(result);
+      },
+    );
+    unawaited(_locationResumeCoordinator.primeTimeZoneBaseline());
+    PrayerTimesService.locationRevision.addListener(_onLocationRevisionChanged);
     WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    PrayerTimesService.locationRevision.removeListener(
+      _onLocationRevisionChanged,
+    );
     super.dispose();
+  }
+
+  void _onLocationRevisionChanged() {
+    final revision = PrayerTimesService.locationRevision.value;
+    _locationResumeCoordinator.markLocationReconciliationPending(revision);
+    // The active resume owns reconciliation for location changes discovered
+    // by its automatic lookup. Its trailing-pass logic handles later changes.
+    if (_locationResumeCoordinator.isResumeInFlight) return;
+    unawaited(
+      _reconcileLocationRevision(revision).catchError((Object error) {
+        debugPrint('Prayer schedule reconciliation failed: $error');
+      }),
+    );
+  }
+
+  Future<void> _reconcileLocationRevision(int revision) async {
+    final succeeded = await _locationResumeCoordinator
+        .reconcileLocationRevision(revision, () async {
+          final key = await NotificationService.locationRevisionCoalescingKey(
+            revision: revision,
+          );
+          final result = await NotificationService.reconcilePrayerNotifications(
+            coalescingKey: key,
+          );
+          return NotificationService.isPrayerReconciliationComplete(result);
+        });
+    if (!succeeded) {
+      debugPrint('Prayer schedule reconciliation was incomplete.');
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed ||
-        defaultTargetPlatform != TargetPlatform.android ||
-        _resumeReconciliation != null) {
-      return;
-    }
-    final reconciliation = _reconcileAfterResume();
-    _resumeReconciliation = reconciliation;
-    unawaited(reconciliation.whenComplete(() => _resumeReconciliation = null));
-  }
-
-  Future<void> _reconcileAfterResume() async {
-    try {
-      await NotificationService.reconcilePrayerNotifications();
-    } catch (error) {
-      debugPrint('Prayer schedule reconciliation on resume failed: $error');
-    }
+    if (state != AppLifecycleState.resumed) return;
+    unawaited(
+      _locationResumeCoordinator
+          .onResume(isAndroid: defaultTargetPlatform == TargetPlatform.android)
+          .catchError((Object error) {
+            debugPrint(
+              'Location/prayer schedule resume refresh failed: $error',
+            );
+            return false;
+          }),
+    );
   }
 
   @override

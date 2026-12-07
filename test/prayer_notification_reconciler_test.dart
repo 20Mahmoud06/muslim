@@ -4,17 +4,352 @@ import 'package:awesome_notifications/awesome_notifications.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:workmanager/workmanager.dart';
 import 'package:prayer_reconciliation_lock/prayer_reconciliation_lock.dart';
+import 'package:muslim/core/services/device_time_zone_service.dart';
+import 'package:muslim/core/services/native_location_service.dart';
 import 'package:muslim/features/notifications/services/notification_service.dart';
 import 'package:muslim/features/notifications/services/prayer_notification_id.dart';
 import 'package:muslim/features/notifications/services/prayer_notification_reconciler.dart';
 import 'package:muslim/features/notifications/services/prayer_notification_scheduler.dart';
+import 'package:muslim/features/notifications/services/prayer_notification_work.dart';
 import 'package:muslim/features/notifications/services/prayer_notification_background_worker.dart';
 import 'package:muslim/features/prayer_times/models/prayer_occurrence.dart';
 import 'package:muslim/features/prayer_times/services/prayer_times_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('revision-keyed reconciliation coalescing', () {
+    setUp(() {
+      NotificationService.resetReconciliationCoalescingForTesting();
+      PrayerNotificationWork.repairSchedulerOverride = null;
+    });
+    tearDown(() {
+      NotificationService.resetReconciliationCoalescingForTesting();
+      PrayerNotificationWork.repairSchedulerOverride = null;
+    });
+
+    test(
+      'same revision and date coalesce; next date reconciles again',
+      () async {
+        final gate = Completer<PrayerReconciliationResult>();
+        var calls = 0;
+        NotificationService.reconciliationOverride = () {
+          calls++;
+          return gate.future;
+        };
+
+        final firstDate = DateTime(2026, 1, 1);
+        Future<String> key(DateTime date) =>
+            NotificationService.locationRevisionCoalescingKey(
+              revision: 12,
+              localDate: date,
+            );
+        final firstKey = await key(firstDate);
+        final first = NotificationService.reconcilePrayerNotifications(
+          coalescingKey: firstKey,
+        );
+        final second = NotificationService.reconcilePrayerNotifications(
+          coalescingKey: firstKey,
+        );
+        expect(calls, 1);
+        gate.complete(const PrayerReconciliationResult(success: true));
+        final results = await Future.wait([first, second]);
+        final later = await NotificationService.reconcilePrayerNotifications(
+          coalescingKey: firstKey,
+        );
+
+        expect(results.every((result) => result.success), isTrue);
+        expect(later.success, isTrue);
+        expect(calls, 1);
+
+        final nextDateKey = await key(DateTime(2026, 1, 2));
+        final nextDate = await NotificationService.reconcilePrayerNotifications(
+          coalescingKey: nextDateKey,
+        );
+        expect(nextDate.success, isTrue);
+        expect(calls, 2);
+      },
+    );
+
+    test('failed keyed reconciliation is retryable', () async {
+      var calls = 0;
+      NotificationService.reconciliationOverride = () async {
+        calls++;
+        return PrayerReconciliationResult(
+          success: calls > 1,
+          message: PrayerNotificationReconciler.missingLocationMessage,
+        );
+      };
+
+      final sameDateKey =
+          await NotificationService.locationRevisionCoalescingKey(
+            revision: 13,
+            localDate: DateTime(2026, 1, 1),
+          );
+      final failed = await NotificationService.reconcilePrayerNotifications(
+        coalescingKey: sameDateKey,
+      );
+      final retried = await NotificationService.reconcilePrayerNotifications(
+        coalescingKey: sameDateKey,
+      );
+
+      expect(failed.success, isFalse);
+      expect(retried.success, isTrue);
+      expect(calls, 2);
+    });
+
+    test(
+      'timezone A-B-A transitions do not reuse an earlier success',
+      () async {
+        PrayerTimesService.resetLocationStateForTesting();
+        DeviceTimeZoneService.resetForTesting();
+        var zone = const NativeTimeZoneInfo(
+          identifier: 'Zone/A',
+          offsetSeconds: 3600,
+        );
+        DeviceTimeZoneService.nativeInfoOverride = () async => zone;
+        var calls = 0;
+        NotificationService.reconciliationOverride = () async {
+          calls++;
+          return const PrayerReconciliationResult(success: true);
+        };
+
+        Future<PrayerReconciliationResult>
+        reconcileAtCurrentTransition() async {
+          final key = await NotificationService.locationRevisionCoalescingKey(
+            revision: 5,
+            localDate: DateTime(2026, 1, 1),
+          );
+          return NotificationService.reconcilePrayerNotifications(
+            coalescingKey: key,
+          );
+        }
+
+        try {
+          await reconcileAtCurrentTransition(); // A
+          zone = const NativeTimeZoneInfo(
+            identifier: 'Zone/B',
+            offsetSeconds: 3600,
+          );
+          await PrayerTimesService.notifyTimeZoneChanged(); // A -> B
+          await reconcileAtCurrentTransition(); // B
+          zone = const NativeTimeZoneInfo(
+            identifier: 'Zone/A',
+            offsetSeconds: 3600,
+          );
+          await PrayerTimesService.notifyTimeZoneChanged(); // B -> A
+          await reconcileAtCurrentTransition(); // A again
+
+          expect(calls, 3);
+        } finally {
+          DeviceTimeZoneService.resetForTesting();
+        }
+      },
+    );
+
+    test(
+      'same timezone transition callers share an in-flight reconciliation',
+      () async {
+        PrayerTimesService.resetLocationStateForTesting();
+        await PrayerTimesService.notifyTimeZoneChanged();
+        final gate = Completer<PrayerReconciliationResult>();
+        var calls = 0;
+        NotificationService.reconciliationOverride = () {
+          calls++;
+          return gate.future;
+        };
+        final key = await NotificationService.locationRevisionCoalescingKey(
+          revision: 5,
+          localDate: DateTime(2026, 1, 1),
+        );
+
+        final first = NotificationService.reconcilePrayerNotifications(
+          coalescingKey: key,
+        );
+        final second = NotificationService.reconcilePrayerNotifications(
+          coalescingKey: key,
+        );
+        expect(calls, 1);
+        gate.complete(const PrayerReconciliationResult(success: true));
+        await Future.wait([first, second]);
+
+        expect(calls, 1);
+      },
+    );
+
+    test(
+      'partial reconciliation is not cached as a completed success',
+      () async {
+        final occurrence = PrayerOccurrence.fromCalculatedTime(
+          prayer: PrayerIdentity.fajr,
+          localTime: DateTime(2026, 1, 1, 5),
+        );
+        var calls = 0;
+        NotificationService.reconciliationOverride = () async {
+          calls++;
+          return PrayerReconciliationResult(
+            success: true,
+            scheduleFailures: calls == 1
+                ? [
+                    PrayerNotificationFailure(
+                      occurrence: occurrence,
+                      error: StateError('partial schedule failure'),
+                    ),
+                  ]
+                : const [],
+          );
+        };
+        final key = await NotificationService.locationRevisionCoalescingKey(
+          revision: 6,
+          localDate: DateTime(2026, 1, 1),
+        );
+
+        final first = await NotificationService.reconcilePrayerNotifications(
+          coalescingKey: key,
+        );
+        final retry = await NotificationService.reconcilePrayerNotifications(
+          coalescingKey: key,
+        );
+
+        expect(first.scheduleFailures, hasLength(1));
+        expect(retry.scheduleFailures, isEmpty);
+        expect(calls, 2);
+      },
+    );
+
+    test(
+      'complete-success helper rejects partial schedule and cancellation results',
+      () {
+        final occurrence = PrayerOccurrence.fromCalculatedTime(
+          prayer: PrayerIdentity.fajr,
+          localTime: DateTime(2026, 1, 1, 5),
+        );
+        expect(
+          NotificationService.isPrayerReconciliationComplete(
+            PrayerReconciliationResult(
+              success: true,
+              scheduleFailures: [
+                PrayerNotificationFailure(
+                  occurrence: occurrence,
+                  error: StateError('schedule failure'),
+                ),
+              ],
+            ),
+          ),
+          isFalse,
+        );
+        expect(
+          NotificationService.isPrayerReconciliationComplete(
+            const PrayerReconciliationResult(
+              success: true,
+              cancellationFailures: [123],
+            ),
+          ),
+          isFalse,
+        );
+        expect(
+          NotificationService.isPrayerReconciliationComplete(
+            const PrayerReconciliationResult(success: true),
+          ),
+          isTrue,
+        );
+        expect(
+          NotificationService.isPrayerReconciliationComplete(
+            const PrayerReconciliationResult(success: false),
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'repeated Android failures retain one unique KEEP repair chain',
+      () async {
+        final previousPlatform = debugDefaultTargetPlatformOverride;
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        final activeUniqueWork = <String>{};
+        var registrationAttempts = 0;
+        NotificationService.reconciliationOverride = () async =>
+            const PrayerReconciliationResult(
+              success: true,
+              cancellationFailures: [123],
+            );
+        PrayerNotificationWork.repairSchedulerOverride = () async {
+          await PrayerNotificationWork.registerRepair(
+            isAndroid: true,
+            register: (uniqueName, taskName, policy, backoff, delay) async {
+              registrationAttempts++;
+              expect(policy, ExistingWorkPolicy.keep);
+              // Model WorkManager KEEP: an existing unique chain remains the
+              // only outstanding repair when repeated callers register it.
+              activeUniqueWork.add(uniqueName);
+            },
+          );
+        };
+
+        try {
+          for (var attempt = 0; attempt < 8; attempt++) {
+            final result =
+                await NotificationService.reconcilePrayerNotifications();
+            expect(
+              NotificationService.isPrayerReconciliationComplete(result),
+              isFalse,
+            );
+          }
+
+          expect(registrationAttempts, 8);
+          expect(activeUniqueWork, {PrayerNotificationWork.repairUniqueName});
+        } finally {
+          debugDefaultTargetPlatformOverride = previousPlatform;
+          PrayerNotificationWork.repairSchedulerOverride = null;
+        }
+      },
+    );
+
+    test(
+      'partial result is pending and invalidates older successful keys',
+      () async {
+        var calls = 0;
+        NotificationService.reconciliationOverride = () async {
+          calls++;
+          return const PrayerReconciliationResult(success: true);
+        };
+        final key = await NotificationService.locationRevisionCoalescingKey(
+          revision: 22,
+          localDate: DateTime(2026, 1, 1),
+        );
+        await NotificationService.reconcilePrayerNotifications(
+          coalescingKey: key,
+        );
+        expect(NotificationService.hasPendingPrayerReconciliation, isFalse);
+
+        NotificationService.reconciliationOverride = () async =>
+            const PrayerReconciliationResult(
+              success: true,
+              cancellationFailures: [123],
+            );
+        final partial =
+            await NotificationService.reconcilePrayerNotifications();
+        expect(
+          NotificationService.isPrayerReconciliationComplete(partial),
+          isFalse,
+        );
+        expect(NotificationService.hasPendingPrayerReconciliation, isTrue);
+
+        NotificationService.reconciliationOverride = () async {
+          calls++;
+          return const PrayerReconciliationResult(success: true);
+        };
+        await NotificationService.reconcilePrayerNotifications(
+          coalescingKey: key,
+        );
+        expect(calls, 2);
+        expect(NotificationService.hasPendingPrayerReconciliation, isFalse);
+      },
+    );
+  });
 
   group('platform selection', () {
     test('selects date-specific Android and repeating iOS strategies', () {
@@ -198,6 +533,18 @@ void main() {
         expect(backend.fingerprint, isNull);
       },
     );
+
+    test('background worker retries partial reconciliation results', () async {
+      final result = await PrayerNotificationBackgroundWorker.runMaintenance(
+        initializeNotifications: () async {},
+        reconcile: () async => const PrayerReconciliationResult(
+          success: true,
+          cancellationFailures: [123],
+        ),
+      );
+
+      expect(result, isFalse);
+    });
 
     test(
       'does not cancel legacy alarms after partial replacement failure',

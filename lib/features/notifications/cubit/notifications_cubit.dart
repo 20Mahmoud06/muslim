@@ -43,7 +43,7 @@ class NotificationSettingsCubit extends Cubit<NotificationSettingsState> {
 
       emit(currentState.copyWith(prayerNotificationsEnabled: value));
       final result = await NotificationService.reconcilePrayerNotifications();
-      if (!result.success) {
+      if (!NotificationService.isPrayerReconciliationComplete(result)) {
         emit(
           NotificationSettingsError(
             result.message ?? 'فشل تحديث إشعارات الصلاة',

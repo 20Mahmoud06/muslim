@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../core/constants/app_colors.dart';
@@ -6,10 +6,9 @@ import '../../../shared/custom_text.dart';
 import '../../notifications/screens/notification_settings_screen.dart';
 import '../cubit/prayer_times_cubit.dart';
 import '../cubit/prayer_times_state.dart';
-import '../services/prayer_times_service.dart';
 import '../widgets/prayer_detail_app_bar.dart';
 import '../widgets/city_location_card.dart';
-import '../widgets/city_picker_sheet.dart';
+import '../widgets/location_mode_picker.dart';
 import '../widgets/date_display_card.dart';
 import '../widgets/prayer_row_item.dart';
 import '../widgets/error_state_widget.dart';
@@ -39,13 +38,7 @@ class _PrayerTimesDetailView extends StatelessWidget {
   }
 
   Future<void> _showCityPicker(BuildContext context) async {
-    final city = await CityPickerSheet.show(context);
-    if (city == null || !context.mounted) return;
-    await PrayerTimesService.setManualLocation(
-      latitude: city.latitude,
-      longitude: city.longitude,
-      city: city.nameAr,
-    );
+    await LocationModePicker.show(context);
     if (!context.mounted) return;
     context.read<PrayerTimesCubit>().loadPrayerTimes();
   }
@@ -102,7 +95,8 @@ class _PrayerTimesDetailView extends StatelessWidget {
           }
 
           return RefreshIndicator(
-            onRefresh: () => context.read<PrayerTimesCubit>().refreshPrayerTimes(),
+            onRefresh: () =>
+                context.read<PrayerTimesCubit>().refreshPrayerTimes(),
             color: AppColors.primaryColor,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -153,10 +147,16 @@ class _PrayerTimesDetailView extends StatelessWidget {
               isNext: state.prayerTimes.isNextPrayer('fajr'),
               isNotificationEnabled: state.notificationSettings['fajr'] ?? true,
               onNotificationToggle: (enabled) {
-                context.read<PrayerTimesCubit>().togglePrayerNotification('fajr', enabled);
+                context.read<PrayerTimesCubit>().togglePrayerNotification(
+                  'fajr',
+                  enabled,
+                );
               },
             ),
-            Divider(height: 1, color: AppColors.lightGrey.withValues(alpha: 0.3)),
+            Divider(
+              height: 1,
+              color: AppColors.lightGrey.withValues(alpha: 0.3),
+            ),
             PrayerRowItem(
               prayerKey: 'dhuhr',
               prayerName: 'الظهر',
@@ -164,12 +164,19 @@ class _PrayerTimesDetailView extends StatelessWidget {
               icon: Icons.wb_sunny_outlined,
               isCurrent: state.prayerTimes.isCurrentPrayer('dhuhr'),
               isNext: state.prayerTimes.isNextPrayer('dhuhr'),
-              isNotificationEnabled: state.notificationSettings['dhuhr'] ?? true,
+              isNotificationEnabled:
+                  state.notificationSettings['dhuhr'] ?? true,
               onNotificationToggle: (enabled) {
-                context.read<PrayerTimesCubit>().togglePrayerNotification('dhuhr', enabled);
+                context.read<PrayerTimesCubit>().togglePrayerNotification(
+                  'dhuhr',
+                  enabled,
+                );
               },
             ),
-            Divider(height: 1, color: AppColors.lightGrey.withValues(alpha: 0.3)),
+            Divider(
+              height: 1,
+              color: AppColors.lightGrey.withValues(alpha: 0.3),
+            ),
             PrayerRowItem(
               prayerKey: 'asr',
               prayerName: 'العصر',
@@ -179,10 +186,16 @@ class _PrayerTimesDetailView extends StatelessWidget {
               isNext: state.prayerTimes.isNextPrayer('asr'),
               isNotificationEnabled: state.notificationSettings['asr'] ?? true,
               onNotificationToggle: (enabled) {
-                context.read<PrayerTimesCubit>().togglePrayerNotification('asr', enabled);
+                context.read<PrayerTimesCubit>().togglePrayerNotification(
+                  'asr',
+                  enabled,
+                );
               },
             ),
-            Divider(height: 1, color: AppColors.lightGrey.withValues(alpha: 0.3)),
+            Divider(
+              height: 1,
+              color: AppColors.lightGrey.withValues(alpha: 0.3),
+            ),
             PrayerRowItem(
               prayerKey: 'maghrib',
               prayerName: 'المغرب',
@@ -190,12 +203,19 @@ class _PrayerTimesDetailView extends StatelessWidget {
               icon: Icons.wb_twilight,
               isCurrent: state.prayerTimes.isCurrentPrayer('maghrib'),
               isNext: state.prayerTimes.isNextPrayer('maghrib'),
-              isNotificationEnabled: state.notificationSettings['maghrib'] ?? true,
+              isNotificationEnabled:
+                  state.notificationSettings['maghrib'] ?? true,
               onNotificationToggle: (enabled) {
-                context.read<PrayerTimesCubit>().togglePrayerNotification('maghrib', enabled);
+                context.read<PrayerTimesCubit>().togglePrayerNotification(
+                  'maghrib',
+                  enabled,
+                );
               },
             ),
-            Divider(height: 1, color: AppColors.lightGrey.withValues(alpha: 0.3)),
+            Divider(
+              height: 1,
+              color: AppColors.lightGrey.withValues(alpha: 0.3),
+            ),
             PrayerRowItem(
               prayerKey: 'isha',
               prayerName: 'العشاء',
@@ -205,7 +225,10 @@ class _PrayerTimesDetailView extends StatelessWidget {
               isNext: state.prayerTimes.isNextPrayer('isha'),
               isNotificationEnabled: state.notificationSettings['isha'] ?? true,
               onNotificationToggle: (enabled) {
-                context.read<PrayerTimesCubit>().togglePrayerNotification('isha', enabled);
+                context.read<PrayerTimesCubit>().togglePrayerNotification(
+                  'isha',
+                  enabled,
+                );
               },
             ),
           ],
